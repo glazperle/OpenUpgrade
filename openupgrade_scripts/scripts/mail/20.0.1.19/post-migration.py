@@ -56,6 +56,26 @@ def mail_activity_type_suggested_next_type_id(env):
     )
 
 
+def ir_ui_menu_dropped_groups(env):
+    """
+    The v19 data put base.group_user on the Discuss menu, v20 puts
+    base.group_user_regular there. Loading a menuitem only links its groups, so remove
+    the v19 group where the menu was loaded again (not noupdate)
+    """
+    openupgrade.logged_query(
+        env.cr,
+        """
+        DELETE FROM ir_ui_menu_group_rel rel
+        USING ir_model_data menu, ir_model_data grp
+        WHERE menu.model='ir.ui.menu' AND menu.res_id=rel.menu_id
+        AND NOT COALESCE(menu.noupdate, FALSE)
+        AND grp.model='res.groups' AND grp.res_id=rel.gid
+        AND menu.module='mail' AND menu.name='menu_root_discuss'
+        AND grp.module='base' AND grp.name='group_user'
+        """,
+    )
+
+
 @openupgrade.migrate()
 def migrate(env, version):
     openupgrade.load_data(
@@ -66,3 +86,4 @@ def migrate(env, version):
     )
     discuss_channel_member_channel_role(env)
     mail_activity_type_suggested_next_type_id(env)
+    ir_ui_menu_dropped_groups(env)

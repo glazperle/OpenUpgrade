@@ -5,5 +5,4 @@ NEW ir.access: html_editor.access_html_editor_converter_test
 NEW ir.access: html_editor.access_html_editor_converter_test_sub
 DEL ir.model.access: html_editor.access_html_editor_converter_test
 DEL ir.model.access: html_editor.access_html_editor_converter_test_sub
-
-# NOTHING TO DO
+# NOTHING TO DO: handled by base (ir.model.access/ir.rule to ir.access)
