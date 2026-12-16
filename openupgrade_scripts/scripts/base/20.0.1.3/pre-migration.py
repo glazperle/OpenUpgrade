@@ -23,6 +23,11 @@ _copied_columns = {
     "res_company": [
         ("font", None, None),
     ],
+    # is_company is computed from the tax id in v20 and flips to False for companies
+    # without one on the next recomputation: keep the v19 value
+    "res_partner": [
+        ("is_company", None, None),
+    ],
 }
 
 _merged_xmlids = [
@@ -113,6 +118,43 @@ def res_device_log(env):
         )
 
 
+def res_currency_rate_unique_per_day(env):
+    """
+    v20 has a unique index on (currency_id, company_id, name) with NULLS NOT
+    DISTINCT, v19 a unique constraint that let rates without company repeat for
+    the same currency and day (both read by v19 in no defined order). Keep the
+    last written of them, so that the index can be created, and report the others
+    """
+    openupgrade.logged_query(
+        env.cr,
+        """
+        WITH ranked AS (
+            SELECT id, row_number() OVER (
+                PARTITION BY currency_id, name
+                ORDER BY write_date DESC NULLS LAST, id DESC
+            ) AS position
+            FROM res_currency_rate
+            WHERE company_id IS NULL
+        )
+        DELETE FROM res_currency_rate
+        WHERE id IN (SELECT id FROM ranked WHERE position > 1)
+        RETURNING id, currency_id, name, rate
+        """,
+    )
+    deleted = env.cr.fetchall()
+    if deleted:
+        openupgrade.message(
+            env.cr,
+            "base",
+            "res_currency_rate",
+            "name",
+            "Deleted %s currency rates without company that repeated the currency "
+            "and day of a later written one (id, currency, day, rate): %s",
+            len(deleted),
+            deleted,
+        )
+
+
 @openupgrade.migrate()
 def migrate(env, version):
     openupgrade.logged_query(
@@ -147,6 +189,7 @@ def migrate(env, version):
     ir_actions_client(env)
     res_company(env)
     res_device_log(env)
+    res_currency_rate_unique_per_day(env)
     openupgrade.set_xml_ids_noupdate_value(
         env, "base", ["module_category_administration"], True
     )

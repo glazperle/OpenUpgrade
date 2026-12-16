@@ -25,13 +25,48 @@ class SetOfDomainWithOrigin(dict):
 
 AccessTuple = namedtuple("AccessTuple", ("group", "model", "operation"))
 
+# replaces a restriction whose v19 domain fails in v20: nobody but administrators
+_DENY_EXCEPT_ADMIN_DOMAIN = (
+    "[(1, '=', 1)] if user.has_group('base.group_system') else [(0, '=', 1)]"
+)
+
+
+def _ir_access_manual_by_rule_group(accesstuples_manual):
+    """
+    Module rules count as well where they restrict a group whose model access was
+    added manually, or a group implied by it (v19 ORed the rules of all groups of a
+    user): the module's v20 accesses don't know about that manual access, so without
+    the rule's domain the migrated permission would allow all records. This happens
+    when a custom group was added to a module rule (e.g. "own documents only") or
+    implies a group with such a rule, and got its own model access.
+
+    Return the manual access tuples per (rule group, model, operation)
+    """
+    manual_by_rule_group = {}
+    for manual in accesstuples_manual:
+        if not manual.group:
+            continue
+        for group in manual.group | manual.group.all_implied_ids:
+            manual_by_rule_group.setdefault(
+                AccessTuple(group, manual.model, manual.operation), set()
+            ).add(manual)
+    return manual_by_rule_group
+
+
+def _ir_access_add_module_rule(accesstuple2domains, manual_accesstuples, row):
+    """A module rule restricts the manual accesses of the groups it applies to"""
+    for manual in manual_accesstuples:
+        accesstuple2domains[manual].add(row["domain_force"], row["name"])
+
 
 def _ir_access_get_v19_permissions(env):
     """
     Return custom permission domains per operation as seen in v19.
 
     Only consider custom records, not changed module records as we don't know their
-    original value at this point.
+    original value at this point. The exception are module rules restricting a group
+    with manual model access, or a group implied by it: in v19 they restricted the
+    manual access, so they restrict the migrated permission as well.
     """
     IrModel = env["ir.model"]
     ResGroups = env["res.groups"]
@@ -81,11 +116,13 @@ def _ir_access_get_v19_permissions(env):
                 key = AccessTuple(implied_by_group, model, operation)
                 accesstuple2domains[key] = SetOfDomainWithOrigin(row["name"])
 
+    manual_by_rule_group = _ir_access_manual_by_rule_group(accesstuples_manual)
     env.cr.execute(
         f"""
         SELECT
             COALESCE(name, 'ir.rule,'||id) name, perm_create, perm_read, perm_write,
-            perm_unlink, domain_force, model_id, group_id
+            perm_unlink, domain_force, model_id, group_id,
+            {custom_record("ir_rule.id", "ir.rule")} AS is_custom
         FROM
             ir_rule
         LEFT JOIN
@@ -100,8 +137,6 @@ def _ir_access_get_v19_permissions(env):
             perm_write OR
             perm_unlink
         )
-        AND
-            {custom_record("ir_rule.id", "ir.rule")}
         """
     )
 
@@ -114,6 +149,11 @@ def _ir_access_get_v19_permissions(env):
                 IrModel.browse(row["model_id"]),
                 operation,
             )
+            if not row["is_custom"]:
+                _ir_access_add_module_rule(
+                    accesstuple2domains, manual_by_rule_group.get(key, ()), row
+                )
+                continue
             # in general, don't consider domains for operations that aren't allowed
             if key not in accesstuple2domains:
                 global_key = (ResGroups,) + key[1:]
@@ -158,6 +198,7 @@ def _ir_access_postprocess_accesstuple2domains(
 
         # as _ir_access_get_v19_permissions has expanded all groups, move domains up
         # the group inheritance tree to get the minimal set of permissions to add
+        had_domains = bool(accesstuple2domains[key])
         for group in key.group.all_implied_ids - key.group:
             group_key = (group,) + key[1:]
             if group_key not in accesstuple2domains:
@@ -166,8 +207,10 @@ def _ir_access_postprocess_accesstuple2domains(
                 accesstuple2domains[key].pop(domain, False)
 
         if not accesstuple2domains[key]:
-            # keep empty (=allow all) permissions only if they were added manually
-            if key in accesstuples_manual:
+            # keep empty (=allow all) permissions only if they were added manually and
+            # didn't have domains: if all of them moved up, the permissions of the
+            # implied groups grant the same, and an empty one would allow all records
+            if key in accesstuples_manual and not had_domains:
                 # set group_everyone for former ir.model.access records without group
                 # if no other v19 access or rule applies to this model and operation
                 if not key.group and not any(
@@ -195,7 +238,9 @@ def ir_access(env):
 
     Do not consider interactions between v19 provisioned rules and custom rules, as the
     goal here is to just migrate the custom v19 rules, not to restore the exact
-    permissions existing in v19.
+    permissions existing in v19. The exception are provisioned rules restricting a
+    group that has manually added model access: their domains restrict the migrated
+    permission, as they did in v19.
     """
     accesstuples_manual, accesstuple2domains = _ir_access_get_v19_permissions(env)
     _ir_access_postprocess_accesstuple2domains(
@@ -219,6 +264,7 @@ def ir_access(env):
 
     custom_access_active = IrAccess.browse()
     custom_access_inactive = IrAccess.browse()
+    custom_access_denying = IrAccess.browse()
 
     for domaintuple, operation in domaintuple2operation.items():
         origins = set()
@@ -238,26 +284,74 @@ def ir_access(env):
             with env.cr.savepoint():
                 custom_access_active += IrAccess.create(vals)
         except Exception as e:  # noqa: BLE001
-            openupgrade.message(
-                env.cr,
-                "base",
-                None,
-                None,
-                "Creating inactive rule for %s[%s]: %s because it fails with %s",
-                domaintuple.model.model,
-                operation,
-                domaintuple.domain,
-                e,
-            )
-            custom_access_inactive += IrAccess.create(dict(vals, active=False, note=e))
+            if domaintuple.group:
+                # an inactive permission grants less, which is safe
+                openupgrade.message(
+                    env.cr,
+                    "base",
+                    None,
+                    None,
+                    "Creating inactive rule for %s[%s]: %s because it fails with %s",
+                    domaintuple.model.model,
+                    operation,
+                    domaintuple.domain,
+                    e,
+                )
+                custom_access_inactive += IrAccess.create(
+                    dict(vals, active=False, note=e)
+                )
+            else:
+                # an inactive restriction would widen access: deny the operations
+                # instead, except for administrators, who have to fix the domain
+                note = Markup(
+                    "<p>Original domain:</p><pre>%s</pre><p>Error:</p><pre>%s</pre>"
+                ) % (domaintuple.domain, e)
+                try:
+                    with env.cr.savepoint():
+                        custom_access_denying += IrAccess.create(
+                            dict(vals, domain=_DENY_EXCEPT_ADMIN_DOMAIN, note=note)
+                        )
+                    openupgrade.message(
+                        env.cr,
+                        "base",
+                        None,
+                        None,
+                        "Creating denying restriction for %s[%s] instead of %s because "
+                        "it fails with %s",
+                        domaintuple.model.model,
+                        operation,
+                        domaintuple.domain,
+                        e,
+                    )
+                except Exception as e2:  # noqa: BLE001
+                    openupgrade.message(
+                        env.cr,
+                        "base",
+                        None,
+                        None,
+                        "Creating inactive restriction for %s[%s]: %s because it fails "
+                        "with %s, and denying fails with %s",
+                        domaintuple.model.model,
+                        operation,
+                        domaintuple.domain,
+                        e,
+                        e2,
+                    )
+                    custom_access_inactive += IrAccess.create(
+                        dict(vals, active=False, note=note)
+                    )
 
     admin_channel = "discuss.channel" in env and env.ref(
         "mail.channel_admin", raise_if_not_found=False
     )
 
-    if (custom_access_active or custom_access_inactive) and admin_channel:
+    if (
+        custom_access_active or custom_access_inactive or custom_access_denying
+    ) and admin_channel:
         model_list = ""
-        for access_model in (custom_access_active + custom_access_inactive).model_id:
+        for access_model in (
+            custom_access_active + custom_access_inactive + custom_access_denying
+        ).model_id:
             model_list += (
                 f'<li><a href="/odoo/ir.model/{access_model.id}">'
                 f"{access_model.name}</a></li>"
@@ -265,6 +359,11 @@ def ir_access(env):
         inactive_access_list = ""
         for access in custom_access_inactive:
             inactive_access_list += (
+                f'<li><a href="/odoo/ir.access/{access.id}">{access.name}</a></li>'
+            )
+        denying_access_list = ""
+        for access in custom_access_denying:
+            denying_access_list += (
                 f'<li><a href="/odoo/ir.access/{access.id}">{access.name}</a></li>'
             )
         admin_channel.message_post(
@@ -278,8 +377,9 @@ def ir_access(env):
             <p>Be especially cautious with group based restrictions, those will
             most likely not work the way they used to.</p>
             <p>If for example you added extra permissions with a custom ir.model.access
-            record, but relied on standard ir.rules to restrict this access, this
-            restriction will be gone.</p>
+            record, but relied on standard ir.rules to restrict this access, the
+            domains of these rules now restrict the migrated permission. Check that
+            they still fit.</p>
             <p>Also ir.model.access records without a group work as restrictions in v20.
             If you really want to grant everyone some access, you'll have to set group
             <em>Everyone</em> there. The migration only did this for models that do not
@@ -304,9 +404,111 @@ def ir_access(env):
                     if inactive_access_list
                     else ""
                 )
+                + (
+                    f"""
+                <p>Some migrated custom restrictions could not be validated. In order
+                not to widen access, they deny the operations to everybody but
+                administrators now. The original domain and the exception are in the
+                notes field, fix the domain accordingly:
+                </p>
+                <ul>{denying_access_list}</ul>
+                """
+                    if denying_access_list
+                    else ""
+                )
             ),
             message_type="comment",
         )
+
+
+def res_partner_is_company(env):
+    """
+    The migration must not change is_company. Data updates during the migration (e.g.
+    of the company partners) can trigger the v20 computation, restore the v19 value
+    for those and recompute what depends on it (e.g. complete_name)
+    """
+    legacy = openupgrade.get_legacy_name("is_company")
+    env.cr.execute(
+        f"""
+        SELECT id FROM res_partner
+        WHERE {legacy} IS NOT NULL AND is_company IS DISTINCT FROM {legacy}
+        """
+    )
+    partner_ids = [row[0] for row in env.cr.fetchall()]
+    if not partner_ids:
+        return
+    openupgrade.logged_query(
+        env.cr,
+        f"""
+        UPDATE res_partner
+        SET is_company={openupgrade.get_legacy_name("is_company")}
+        WHERE {openupgrade.get_legacy_name("is_company")} IS NOT NULL
+        AND is_company IS DISTINCT FROM {openupgrade.get_legacy_name("is_company")}
+        """,
+    )
+    partners = env["res.partner"].browse(partner_ids)
+    partners.invalidate_recordset(["is_company"])
+    partners.modified(["is_company"])
+    env.flush_all()
+
+
+# Groups that v19 module data put on these menus and v20 module data no longer does.
+# Groups that the v19 data of base put on its menus (menuitem groups) and the v20 data
+# doesn't. Loading a menuitem only links its groups, so the v19 ones would stay. Derived
+# from the menuitems of base/data and base/views in v19 and v20.
+_menu_groups_dropped = [
+    ("base", menu, "base", "group_no_one")
+    for menu in (
+        "ir_model_constraint_menu",
+        "ir_model_data_menu",
+        "ir_model_relation_menu",
+        "menu_action_res_groups_privilege",
+        "menu_mail_servers",
+        "menu_translation_app",
+        "menu_translation_export",
+        "next_id_5",
+        "paper_format_menuitem",
+        "reporting_menuitem",
+        "reports_menuitem",
+    )
+]
+
+
+def ir_ui_menu_dropped_groups(env):
+    """
+    Remove the groups the v19 data put on menus of base and the v20 data doesn't,
+    on menus that were loaded again (not noupdate)
+    """
+    openupgrade.logged_query(
+        env.cr,
+        """
+        DELETE FROM ir_ui_menu_group_rel rel
+        USING ir_model_data menu, ir_model_data grp
+        WHERE menu.model='ir.ui.menu' AND menu.res_id=rel.menu_id
+        AND NOT COALESCE(menu.noupdate, FALSE)
+        AND grp.model='res.groups' AND grp.res_id=rel.gid
+        AND (menu.module, menu.name, grp.module, grp.name) IN %s
+        """,
+        (tuple(_menu_groups_dropped),),
+    )
+
+
+def res_groups_dropped_implication(env):
+    """
+    v19 linked base.group_partner_manager to base.group_system (implied_by_ids), v20
+    links it to base.group_erp_manager, which base.group_system implies. Loading the
+    data only links, so remove the v19 link; administrators keep the group through
+    base.group_erp_manager
+    """
+    system = env.ref("base.group_system")
+    partner_manager = env.ref("base.group_partner_manager")
+    if partner_manager not in system.implied_ids:
+        return
+    system.implied_ids -= partner_manager
+    if partner_manager not in system.all_implied_ids:
+        # base.group_erp_manager no longer implies it (changed by hand): keep the
+        # v19 implication
+        system.implied_ids += partner_manager
 
 
 @openupgrade.migrate()
@@ -314,3 +516,6 @@ def migrate(env, version):
     openupgrade.disable_invalid_filters(env)
     ir_access(env)
     openupgrade_200.migrate_qweb_fields(env, "ir.ui.view", "arch_db", "arch_prev")
+    ir_ui_menu_dropped_groups(env)
+    res_groups_dropped_implication(env)
+    res_partner_is_company(env)
