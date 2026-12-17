@@ -1,0 +1,20 @@
+<odoo>
+    <!-- provider_id is set by the post-migration of payment, which gives every
+         provider of this module its own record of the methods it served; the
+         record under this xmlid can be the one of another provider (e.g. of
+         another company), moving it would leave that provider without it -->
+    <xpath expr="//record[@id='payment_method_aman']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_contact']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_forsa']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_halan']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_installments_eg']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_kiosk']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_mobile_wallet_eg']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_premium_card']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_souhoola']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_stcpay']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_sympl']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_tabby']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_tamara']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_valu']/field[@name='provider_id']" position="replace" />
+</odoo>

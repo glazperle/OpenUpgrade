@@ -1,0 +1,71 @@
+---Models in module 'pos_restaurant'---
+new model pos.course
+# NOTHING TO DO: new feature
+
+---Fields in module 'pos_restaurant'---
+pos_restaurant / pos.category             / course_id (many2one)          : NEW relation: pos.course
+# NOTHING TO DO: new feature
+
+pos_restaurant / pos.config               / floor_plan_settings (json)    : NEW
+# NOTHING TO DO: the floor plan editor stores its preferences, the defaults apply until then
+
+pos_restaurant / pos.config               / iface_printbill (boolean)     : module is now 'point_of_sale' ('pos_restaurant')
+# NOTHING TO DO: column and values kept
+
+pos_restaurant / pos.config               / iface_splitbill (boolean)     : DEL
+# NOTHING TO DO: v20 always offers to split the bill of a restaurant order
+
+pos_restaurant / pos.config               / set_tip_after_payment (boolean): module is now 'point_of_sale' ('pos_restaurant')
+# NOTHING TO DO: column and values kept
+
+pos_restaurant / pos.config               / use_course_allocation (boolean): NEW
+pos_restaurant / pos.config               / use_show_items_on_course_ticket (boolean): NEW
+# NOTHING TO DO: without course allocation, courses are added by hand as in v19
+
+pos_restaurant / pos.course               / category_ids (one2many)       : NEW relation: pos.category
+pos_restaurant / pos.course               / name (char)                   : NEW required
+pos_restaurant / pos.course               / sequence (integer)            : NEW hasdefault: default
+# NOTHING TO DO: new model
+
+pos_restaurant / restaurant.floor         / background_color (char)       : DEL
+pos_restaurant / restaurant.floor         / background_image (binary)     : DEL attachment: True
+pos_restaurant / restaurant.floor         / floor_background_image (binary): DEL attachment: True
+pos_restaurant / restaurant.floor         / floor_plan_layout (json)      : NEW
+# DONE: post-migration, the background color (a key of the v19 palette, with the opacity of 0.75 v19 drew it with; other values weren't drawn by v19 and are dropped) and the background image (the attachment of floor_background_image, the one v19 showed, detached from the field as v20 expects it) are stored in floor_plan_layout; background_image wasn't shown by v19, its attachments are left
+
+pos_restaurant / restaurant.order.course  / course_id (many2one)          : NEW relation: pos.course
+pos_restaurant / restaurant.order.course  / name (char)                   : NEW
+# NOTHING TO DO: courses of v19 orders have no course of the new model, the point of sale names them "Course <index>" as in v19
+
+pos_restaurant / restaurant.table         / color (char)                  : DEL
+pos_restaurant / restaurant.table         / floor_plan_layout (json)      : NEW
+pos_restaurant / restaurant.table         / height (float)                : DEL
+# DONE: post-migration, position, size, shape and color are stored in floor_plan_layout; round tables become circles, or ovals when width and height differ, square tables become rectangles when width and height differ
+
+pos_restaurant / restaurant.table         / parent_side (selection)       : NEW selection_keys: ['bottom', 'left', 'right', 'top']
+# DONE: post-migration, set for linked tables from the v19 positions: v19 named the side after the parent ('left' for a table right of its parent), v20 after the table, so the computed side would move the table to the other side of its parent
+
+pos_restaurant / restaurant.table         / position_h (float)            : DEL
+pos_restaurant / restaurant.table         / position_v (float)            : DEL
+pos_restaurant / restaurant.table         / shape (selection)             : DEL required, selection_keys: ['round', 'square']
+pos_restaurant / restaurant.table         / width (float)                 : DEL
+# DONE: see color
+
+---XML records in module 'pos_restaurant'---
+NEW ir.access: pos_restaurant.access_pos_course
+NEW ir.access: pos_restaurant.access_pos_course_manager
+# NOTHING TO DO: handled by base (ir.model.access/ir.rule to ir.access)
+
+NEW ir.actions.act_window: pos_restaurant.action_pos_course
+NEW ir.model.constraint: pos_restaurant.constraint_pos_course_name_unique
+NEW ir.ui.menu: pos_restaurant.menu_pos_course
+NEW ir.ui.view: pos_restaurant.pos_order_change_receipt
+NEW ir.ui.view: pos_restaurant.pos_order_receipt_header
+NEW ir.ui.view: pos_restaurant.pos_restaurant_pos_category_kanban_view
+NEW ir.ui.view: pos_restaurant.pos_restaurant_product_pos_category_tree_view
+NEW ir.ui.view: pos_restaurant.view_pos_category_form_inherit_course
+NEW ir.ui.view: pos_restaurant.view_pos_course_form
+NEW ir.ui.view: pos_restaurant.view_pos_course_list
+# NOTHING TO DO
+
+# noupdate_changes.xml: NOTHING TO DO: the opening hours of pos_resource_preset only lose the names and day periods of the attendances, the hours are the same; loading the file would replace opening hours changed by the user

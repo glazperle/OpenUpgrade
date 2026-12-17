@@ -1,0 +1,38 @@
+---Models in module 'payment_buckaroo'---
+---Fields in module 'payment_buckaroo'---
+---XML records in module 'payment_buckaroo'---
+DEL ir.ui.view: payment_buckaroo.redirect_form
+# DONE: the noupdate changes point the provider of the module data to payment.generic_redirect_form, the end-migration of payment its copies, so the obsolete view can be deleted
+
+NEW payment.method: payment_buckaroo.payment_method_afterpay_riverty [renamed from payment module] (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_alipay (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_amex (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_banco_de_bogota [renamed from payment module] (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_bancolombia [renamed from payment module] (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_bancontact (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_bank_reference [renamed from payment module] (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_belfius [renamed from payment module] (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_billink [renamed from payment module] (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_card (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_cartes_bancaires (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_dankort (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_davivienda [renamed from payment module] (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_eps (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_ideal (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_ideal_brand (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_in3 [renamed from payment module] (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_kbc_cbc [renamed from payment module] (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_klarna (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_maestro (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_mastercard (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_p24 (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_paypal (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_poste_pay [renamed from payment module] (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_sepa_direct_debit (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_tinka [renamed from payment module] (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_trustly (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_visa (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_wechat_pay (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_wero [renamed from payment module] (noupdate)
+NEW payment.method: payment_buckaroo.payment_method_wero_brand (noupdate)
+# DONE: the post-migration of payment gives this provider a record of every method it served in v19, under these xmlids; post-migration loads noupdate_changes.xml with noupdate_changes-transformation.xml (without provider_id, set by payment) and noupdate_changes-methods.xml (the changes of the methods the analysis matched with another provider module); methods new to the provider are created inactive by the module data; the end-migration of payment deletes the methods v20 dropped (archives them if a transaction or token refers to them) and aligns the copies of the provider

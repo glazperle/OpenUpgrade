@@ -1,0 +1,18 @@
+---Models in module 'payment_custom'---
+---Fields in module 'payment_custom'---
+payment_custom / payment.provider         / custom_mode (selection)       : selection_keys added: [pay_on_invoice] (most likely nothing to do)
+# NOTHING TO DO
+
+payment_custom / payment.provider         / partner_bank_id (many2one)    : NEW relation: res.partner.bank, hasdefault: compute
+# NOTHING TO DO: computed by Odoo
+
+---XML records in module 'payment_custom'---
+NEW ir.ui.view: payment_custom.custom_payment_transfer_details
+NEW ir.ui.view: payment_custom.payment_provider_kanban
+# NOTHING TO DO
+
+DEL ir.ui.view: payment_custom.redirect_form
+# DONE: post-migration points the providers to payment.generic_redirect_form, so the obsolete view can be deleted
+
+NEW payment.method: payment_custom.payment_method_pay_on_invoice (noupdate)
+# NOTHING TO DO: new noupdate record is created; post-migration loads noupdate_changes.xml with noupdate_changes-transformation.xml, which leaves out is_live of the transfer provider (derived from the v19 state by payment; disabled transfer providers get the v20 value), its pending_msg (holds the bank details users entered), its payment_method_ids and the provider of the wire transfer method (see payment)

@@ -1,0 +1,37 @@
+---Models in module 'l10n_es_edi_sii'---
+new model l10n_es_edi_sii.document
+# DONE: post-migration creates one SII document per v19 EDI document of the format es_sii (sent -> accepted, to_send, to_cancel, cancelled) with the CSV of the invoice (also for registered invoices waiting for a modification) and the error, then drops the EDI documents; the v19 JSON payload is a bare list that v20 cannot read, v20 builds it again; test
+
+---Fields in module 'l10n_es_edi_sii'---
+l10n_es_edi_sii / account.move             / l10n_es_edi_csv (char)        : not stored anymore
+l10n_es_edi_sii / account.move             / l10n_es_edi_csv (char)        : now related
+# DONE: the v19 CSV goes to the SII document of the invoice (see above), v20 reads it from there; test
+
+l10n_es_edi_sii / account.move             / l10n_es_edi_sii_document_ids (one2many): NEW relation: l10n_es_edi_sii.document
+# DONE: post-migration creates one SII document per v19 EDI document of the format es_sii (sent -> accepted, to_send, to_cancel, cancelled) with the CSV of the invoice (also for registered invoices waiting for a modification) and the error, then drops the EDI documents; the v19 JSON payload is a bare list that v20 cannot read, v20 builds it again; test
+
+l10n_es_edi_sii / certificate.certificate  / scope (False)                 : selection_keys added: [ca] (most likely nothing to do)
+# NOTHING TO DO: new selection keys
+
+l10n_es_edi_sii / l10n_es_edi_sii.document / attachment_id (many2one)      : NEW relation: ir.attachment
+l10n_es_edi_sii / l10n_es_edi_sii.document / csv (char)                    : NEW
+l10n_es_edi_sii / l10n_es_edi_sii.document / move_id (many2one)            : NEW relation: account.move, required
+l10n_es_edi_sii / l10n_es_edi_sii.document / response_message (html)       : NEW
+l10n_es_edi_sii / l10n_es_edi_sii.document / state (selection)             : NEW required, selection_keys: ['accepted', 'accepted_with_errors', 'cancelled', 'to_cancel', 'to_send'], hasdefault: default
+# DONE: post-migration creates one SII document per v19 EDI document of the format es_sii (sent -> accepted, to_send, to_cancel, cancelled) with the CSV of the invoice (also for registered invoices waiting for a modification) and the error, then drops the EDI documents; the v19 JSON payload is a bare list that v20 cannot read, v20 builds it again; test
+
+---XML records in module 'l10n_es_edi_sii'---
+DEL account.edi.format: l10n_es_edi_sii.edi_es_sii
+# DONE: its EDI documents are converted and dropped in post-migration, Odoo then deletes the format
+
+NEW ir.access: l10n_es_edi_sii.access_l10n_es_edi_sii_document_readonly
+NEW ir.access: l10n_es_edi_sii.sii_document_comp_rule
+# NOTHING TO DO: new access rights
+
+NEW ir.actions.server: l10n_es_edi_sii.action_l10n_es_send_sii
+NEW ir.actions.server: l10n_es_edi_sii.action_request_cancel
+NEW ir.model.constraint: l10n_es_edi_sii.constraint_l10n_es_edi_sii_document_latest_doc_idx
+NEW ir.ui.view: l10n_es_edi_sii.account_journal_dashboard_kanban_view_sii
+NEW ir.ui.view: l10n_es_edi_sii.view_account_invoice_filter_inherit_l10n_es_edi_sii
+NEW ir.ui.view: l10n_es_edi_sii.view_invoice_tree_inherit_l10n_es_edi_sii
+# NOTHING TO DO

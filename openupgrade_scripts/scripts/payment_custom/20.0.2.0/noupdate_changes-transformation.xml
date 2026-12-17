@@ -1,0 +1,12 @@
+<odoo>
+    <!-- payment_method_ids is a one2many in v20, the methods are linked through
+         provider_id; pending_msg holds the payment details users entered -->
+    <xpath expr="//record[@id='payment.payment_provider_transfer']/field[@name='payment_method_ids']" position="replace" />
+    <xpath expr="//record[@id='payment.payment_provider_transfer']/field[@name='pending_msg']" position="replace" />
+    <!-- the post-migration of payment derives is_live from the v19 state: a provider in
+         test mode stays in test mode -->
+    <xpath expr="//record[@id='payment.payment_provider_transfer']/field[@name='is_live']" position="replace" />
+    <!-- the post-migration of payment gives every transfer provider its own
+         method record; moving this one would leave a provider without method -->
+    <record id="payment_method_wire_transfer" position="replace" />
+</odoo>

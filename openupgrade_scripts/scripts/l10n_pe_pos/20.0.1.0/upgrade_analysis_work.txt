@@ -1,0 +1,5 @@
+---Models in module 'l10n_pe_pos'---
+---Fields in module 'l10n_pe_pos'---
+---XML records in module 'l10n_pe_pos'---
+NEW ir.ui.view: l10n_pe_pos.view_partner_form_pos_ui_inherit_l10n_pe_pos
+# NOTHING TO DO: noupdate_changes.xml (final consumer: vat to PE_DNI) is not loaded: the pre-migration of l10n_pe moves the DNI of this partner from vat to additional_identifiers already

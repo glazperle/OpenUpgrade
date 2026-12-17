@@ -1,0 +1,7 @@
+---Models in module 'event_sms'---
+---Fields in module 'event_sms'---
+---XML records in module 'event_sms'---
+ir.access: event_sms.ir_rule_sms_template_event_manager (noupdate switched, previous model was ir.rule)
+# NOTHING TO DO: handled by base (ir.model.access/ir.rule to ir.access)
+
+# DONE: post-migration: noupdate_changes loaded (reminder uses contact_address_inline), translations of its body deleted; the venue field in templates written by hand is renamed by event

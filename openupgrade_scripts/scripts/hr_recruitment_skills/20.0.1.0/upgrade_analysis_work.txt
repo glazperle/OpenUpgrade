@@ -1,0 +1,24 @@
+---Models in module 'hr_recruitment_skills'---
+---Fields in module 'hr_recruitment_skills'---
+hr_recruitment_skills / hr.applicant             / degree_score (integer)        : NEW isfunction: function, stored
+hr_recruitment_skills / hr.applicant             / matching_score (integer)      : is now stored
+hr_recruitment_skills / hr.applicant             / skills_score (integer)        : NEW isfunction: function, stored
+# NOTHING TO DO: computed by the ORM
+
+hr_recruitment_skills / hr.applicant.skill       / certificate_file (binary)     : NEW attachment: True
+# NOTHING TO DO
+
+---XML records in module 'hr_recruitment_skills'---
+ir.access: hr_recruitment_skills.hr_applicant_skill_interviewer_rule (noupdate switched, previous model was ir.rule)
+ir.access: hr_recruitment_skills.hr_applicant_skill_officer_rule (noupdate switched, previous model was ir.rule)
+# NOTHING TO DO: handled by base (ir.model.access/ir.rule to ir.access)
+
+DEL ir.actions.act_window: hr_recruitment_skills.action_find_matching_job
+DEL ir.actions.server: hr_recruitment_skills.action_applicant_search_applicant
+# NOTHING TO DO: removed by Odoo at the end of the update
+
+DEL ir.model.access: hr_recruitment_skills.access_hr_applicant_skill_interviewer
+# NOTHING TO DO: handled by base (ir.model.access/ir.rule to ir.access)
+
+NEW ir.ui.view: hr_recruitment_skills.view_hr_job_kanban
+# NOTHING TO DO

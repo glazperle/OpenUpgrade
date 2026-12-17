@@ -1,0 +1,6 @@
+---Models in module 'pos_stripe'---
+---Fields in module 'pos_stripe'---
+---XML records in module 'pos_stripe'---
+DEL ir.ui.view: pos_self_order_stripe.stripe
+DEL ir.ui.view: pos_stripe.stripe
+# NOTHING TO DO: pos_restaurant_stripe and pos_self_order_stripe are merged into pos_stripe (apriori), they had no fields

@@ -1,0 +1,21 @@
+---Models in module 'l10n_id_efaktur_coretax'---
+---Fields in module 'l10n_id_efaktur_coretax'---
+l10n_id_efaktur_coretax / l10n_id_efaktur_coretax.document / website_message_ids (one2many): DEL relation: mail.message
+# NOTHING TO DO: not stored
+
+l10n_id_efaktur_coretax / res.partner              / l10n_id_nik (char)            : DEL
+# DONE: v20 takes the NIK from the buyer document number; pre-migration fills it from the NIK where the document type is NIK and the number is empty; test. Other NIK values were unused in v19 and stay in the legacy column
+
+l10n_id_efaktur_coretax / res.partner              / l10n_id_pkp (boolean)         : DEL
+# NOTHING TO DO: v20 drops the PKP check, e-Faktur is available for every Indonesian customer invoice with taxes
+
+l10n_id_efaktur_coretax / res.partner              / l10n_id_tku (char)            : DEL
+# DONE: pre-migration copies the TKU into additional_identifiers['ID_TKU'] (read by v20 for the e-Faktur); test
+
+---XML records in module 'l10n_id_efaktur_coretax'---
+ir.access: l10n_id_efaktur_coretax.efaktur_document_multi_company (noupdate switched, previous model was ir.rule)
+# NOTHING TO DO: base converts access rights and record rules to ir.access
+
+NEW ir.ui.view: l10n_id_efaktur_coretax.uom_uom_view_form
+DEL ir.ui.view: l10n_id_efaktur_coretax.product_uom_form_view_inherit_coretax
+# NOTHING TO DO

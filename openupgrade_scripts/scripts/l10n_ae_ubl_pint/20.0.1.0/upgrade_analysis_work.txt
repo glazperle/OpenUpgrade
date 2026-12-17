@@ -1,0 +1,9 @@
+---Models in module 'l10n_ae_ubl_pint'---
+---Fields in module 'l10n_ae_ubl_pint'---
+l10n_ae_ubl_pint / account.tax              / ubl_cii_tax_category_code (False): selection_keys removed: [DS, ES33, ESN33, NA, NG, OS, SR, SRCA-C, SRCA-S, SRLVG, SROVR-LVG, SROVR-RS, SRRC, ZR]
+# NOTHING TO DO: these are the Singapore codes; they moved from l10n_sg_ubl_pint to l10n_sg, the analysis only saw another load order. The UAE codes are unchanged
+
+l10n_ae_ubl_pint / res.partner              / invoice_edi_format (False)    : selection_keys added: [oioubl_21, ubl_hr], removed: [pint_sg, ubl_tr]
+# NOTHING TO DO: selection keys of other modules: 'oioubl_21' belongs to l10n_dk, 'ubl_hr' to l10n_hr_edi, 'ubl_tr' to l10n_tr_nilvera (Enterprise in v20), 'pint_sg' is still added by l10n_sg_ubl_pint; the analysis only saw another load order
+
+---XML records in module 'l10n_ae_ubl_pint'---

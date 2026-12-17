@@ -1,0 +1,15 @@
+---Models in module 'stock_landed_costs'---
+---Fields in module 'stock_landed_costs'---
+stock_landed_costs / product.template         / landed_cost_on_product_ids (many2many): NEW relation: product.product
+# NOTHING TO DO: new option, empty: the landed cost applies to all products as in v19
+
+stock_landed_costs / stock.landed.cost        / website_message_ids (one2many): DEL relation: mail.message
+# NOTHING TO DO: not stored
+
+stock_landed_costs / stock.landed.cost.lines  / apply_on_product_ids (many2many): NEW relation: product.product, hasdefault: compute
+# NOTHING TO DO: computed from landed_cost_on_product_ids (new, empty), so it stays empty,
+# which means all products of the transfers, as in v19
+
+---XML records in module 'stock_landed_costs'---
+ir.access: stock_landed_costs.stock_landed_cost_rule (noupdate switched, previous model was ir.rule)
+# NOTHING TO DO: base converts ir.rule and ir.model.access to ir.access

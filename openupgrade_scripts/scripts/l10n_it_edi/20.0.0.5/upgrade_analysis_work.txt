@@ -1,0 +1,27 @@
+---Models in module 'l10n_it_edi'---
+---Fields in module 'l10n_it_edi'---
+l10n_it_edi  / account.move             / l10n_it_convention_code (char): NEW
+# NOTHING TO DO: new fields
+
+l10n_it_edi  / account.move             / l10n_it_edi_header (html)     : DEL
+# NOTHING TO DO: transient status text of the last sending, also posted in the chatter
+
+l10n_it_edi  / account.move             / l10n_it_edi_state (selection) : selection_keys removed: [requires_user_signature]
+# NOTHING TO DO: v19 no longer set this state ('remove in master')
+
+l10n_it_edi  / account.move             / l10n_it_invoice_cause (text)  : NEW
+# NOTHING TO DO: new fields
+
+l10n_it_edi  / account_edi_proxy_client.user / proxy_type (False)            : selection_keys added: [pdp] (most likely nothing to do)
+# NOTHING TO DO: new selection keys
+
+l10n_it_edi  / l10n_it.document.type    / move_types (json)             : NEW
+l10n_it_edi  / l10n_it.document.type    / type (selection)              : DEL selection_keys: ['purchase', 'sale']
+# NOTHING TO DO: the document types are updatable data, v20 loads move_types from its CSV
+
+l10n_it_edi  / res.partner              / invoice_edi_format (False)    : selection_keys added: [ubl_21_fr, ubl_gr], removed: [oioubl_201, pint_sg, ubl_tr]
+# NOTHING TO DO: keys of other modules (see l10n_dk for oioubl_201; pint_sg and ubl_tr belong to l10n_sg_ubl_pint and the Enterprise module l10n_tr_nilvera), seen in another load order
+
+---XML records in module 'l10n_it_edi'---
+NEW ir.ui.view: l10n_it_edi.document_tax_totals_inherit_stamp_duty
+# NOTHING TO DO

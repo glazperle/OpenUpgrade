@@ -1,0 +1,17 @@
+---Models in module 'l10n_uy'---
+---Fields in module 'l10n_uy'---
+l10n_uy      / l10n_latam.identification.type / l10n_uy_dgi_code (char)       : DEL
+# NOTHING TO DO: v20 has no identification type model, the codes are in python
+
+---XML records in module 'l10n_uy'---
+DEL l10n_latam.identification.type: l10n_uy.it_ci
+DEL l10n_latam.identification.type: l10n_uy.it_dni
+DEL l10n_latam.identification.type: l10n_uy.it_nie
+DEL l10n_latam.identification.type: l10n_uy.it_nife
+DEL l10n_latam.identification.type: l10n_uy.it_other
+DEL l10n_latam.identification.type: l10n_uy.it_pass
+DEL l10n_latam.identification.type: l10n_uy.it_rut
+# DONE: pre-migration moves the number of partners of these types from vat to additional_identifiers (latam_identification helper), test
+
+DEL res.partner: l10n_uy.partner_dgi
+# DONE: pre-migration sets the xmlid noupdate, the tax office partner may be used by entries and taxes and stays, test

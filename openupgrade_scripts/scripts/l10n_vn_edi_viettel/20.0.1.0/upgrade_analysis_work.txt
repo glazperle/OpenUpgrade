@@ -1,0 +1,62 @@
+---Models in module 'l10n_vn_edi_viettel'---
+obsolete model l10n_vn_edi_viettel.cancellation [transient]
+# NOTHING TO DO: no table data
+
+obsolete model l10n_vn_edi_viettel.sinvoice.template
+# DONE: pre-migration copies the template code onto the symbols and gives each symbol the company of the invoices and customer defaults using it (a copy per further company, invoices follow; unused: Vietnamese companies), dropping the v19 unique constraint first; test
+
+---Fields in module 'l10n_vn_edi_viettel'---
+l10n_vn_edi_viettel / account.journal          / l10n_vn_edi_default_symbol_id (many2one): NEW relation: l10n_vn_edi_viettel.sinvoice.symbol
+# NOTHING TO DO: new fields
+
+l10n_vn_edi_viettel / account.move             / l10n_vn_edi_invoice_state (selection): now a function
+# NOTHING TO DO: stored, the column keeps its values
+
+l10n_vn_edi_viettel / account.move             / l10n_vn_edi_invoice_state (selection): selection_keys removed: [canceled]
+# DONE: pre-migration clears the state 'canceled' and the SInvoice data of these invoices like the v19 reset to draft did (v20 has no cancellation on SInvoice); test
+
+l10n_vn_edi_viettel / l10n_vn_edi_viettel.sinvoice.symbol / active (boolean)              : NEW hasdefault: default
+l10n_vn_edi_viettel / l10n_vn_edi_viettel.sinvoice.symbol / company_id (many2one)         : NEW relation: res.company, required
+l10n_vn_edi_viettel / l10n_vn_edi_viettel.sinvoice.symbol / invoice_template_code (char)  : NEW required
+l10n_vn_edi_viettel / l10n_vn_edi_viettel.sinvoice.symbol / invoice_template_id (many2one): DEL relation: l10n_vn_edi_viettel.sinvoice.template, required
+l10n_vn_edi_viettel / l10n_vn_edi_viettel.sinvoice.template / invoice_symbols_ids (one2many): DEL relation: l10n_vn_edi_viettel.sinvoice.symbol
+l10n_vn_edi_viettel / l10n_vn_edi_viettel.sinvoice.template / name (char)                   : DEL required
+l10n_vn_edi_viettel / l10n_vn_edi_viettel.sinvoice.template / template_invoice_type (selection): DEL required, selection_keys: ['1', '2', '3', '4', '5', '6']
+# DONE: pre-migration copies the template code onto the symbols and gives each symbol the company of the invoices and customer defaults using it (a copy per further company, invoices follow; unused: Vietnamese companies), dropping the v19 unique constraint first; test
+
+l10n_vn_edi_viettel / res.company              / l10n_vn_edi_symbol_id (many2one): NEW relation: l10n_vn_edi_viettel.sinvoice.symbol
+# NOTHING TO DO: new fields
+
+l10n_vn_edi_viettel / res.partner              / invoice_edi_format (False)    : selection_keys added: [ubl_21_fr, ubl_gr], removed: [oioubl_201, pint_sg, ubl_tr]
+# NOTHING TO DO: selection keys of other modules: 'oioubl_201' belongs to l10n_dk, 'ubl_tr' to l10n_tr_nilvera (Enterprise in v20), 'pint_sg' is still added by l10n_sg_ubl_pint; the analysis only saw another load order
+
+l10n_vn_edi_viettel / res.partner              / l10n_vn_edi_symbol (many2one) : DEL relation: l10n_vn_edi_viettel.sinvoice.symbol
+# DONE: v20 has a default per journal and per company only; a company default would also apply to customers without a default, post-migration logs the customers and their former default
+
+---XML records in module 'l10n_vn_edi_viettel'---
+NEW ir.access: l10n_vn_edi_viettel.l10n_vn_edi_viettel_sinvoice_symbol_rule
+# NOTHING TO DO: new access rights
+
+DEL ir.actions.act_window: l10n_vn_edi_viettel.action_sinvoice_template
+NEW ir.actions.server: l10n_vn_edi_viettel.l10n_vn_edi_fetch_tax_code
+# NOTHING TO DO
+
+DEL ir.model.access: l10n_vn_edi_viettel.access_l10n_vn_edi_viettel_cancellation
+DEL ir.model.access: l10n_vn_edi_viettel.access_l10n_vn_edi_viettel_sinvoice_template
+DEL ir.model.access: l10n_vn_edi_viettel.access_l10n_vn_edi_viettel_sinvoice_template_manager
+# NOTHING TO DO: base converts access rights and record rules to ir.access
+
+ir.model.constraint: l10n_vn_edi_viettel.constraint_l10n_vn_edi_viettel_sinvoice_symbol_name_template_uniq (changed definition: is now 'unique (name, invoice_template_code, company_id)' ('unique (name, invoice_template_id)'))
+# DONE: see the symbols; Odoo creates the new constraint
+
+DEL ir.model.constraint: l10n_vn_edi_viettel.constraint_l10n_vn_edi_viettel_sinvoice_template_name_uniq
+# NOTHING TO DO: model dropped
+
+DEL ir.ui.menu: l10n_vn_edi_viettel.l10n_vn_edi_sinvoice_templates
+NEW ir.ui.view: l10n_vn_edi_viettel.account_journal_form_inherit_l10n_vn_edi_viettel
+NEW ir.ui.view: l10n_vn_edi_viettel.view_l10n_vn_edi_viettel_sinvoice_symbol_form
+NEW ir.ui.view: l10n_vn_edi_viettel.view_l10n_vn_edi_viettel_sinvoice_symbol_list
+NEW ir.ui.view: l10n_vn_edi_viettel.view_l10n_vn_edi_viettel_sinvoice_symbol_search
+DEL ir.ui.view: l10n_vn_edi_viettel.l10n_vn_edi_cancellation_form
+DEL ir.ui.view: l10n_vn_edi_viettel.res_partner_view_from_inherit_l10n_vn_edi
+# NOTHING TO DO

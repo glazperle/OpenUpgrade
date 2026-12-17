@@ -1,0 +1,8 @@
+---Models in module 'payment_demo'---
+---Fields in module 'payment_demo'---
+payment_demo / payment.transaction      / capture_manually (boolean)    : module is now 'payment' ('payment_demo')
+# NOTHING TO DO: related to the provider, not stored; now defined in payment
+
+---XML records in module 'payment_demo'---
+NEW payment.method: payment_demo.payment_method_unknown [renamed from payment module] (noupdate)
+# DONE: the post-migration of payment gives this provider a record of every method it served in v19, under these xmlids; post-migration loads noupdate_changes.xml with noupdate_changes-transformation.xml (without provider_id, set by payment, and without payment_method_ids of the provider, a one2many in v20); methods new to the provider are created inactive by the module data; the end-migration of payment deletes the methods v20 dropped (archives them if a transaction or token refers to them) and aligns the copies of the provider

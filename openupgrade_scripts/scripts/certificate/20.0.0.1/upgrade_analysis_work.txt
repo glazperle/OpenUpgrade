@@ -1,0 +1,8 @@
+---Models in module 'certificate'---
+---Fields in module 'certificate'---
+certificate  / certificate.certificate  / scope (selection)             : selection_keys added: [ca] (most likely nothing to do)
+# DONE: post-migration: the CA certificates v19 already adds from an uploaded chain ('<common name> (CA)', no private key) get the scope ca, as v20 creates them
+---XML records in module 'certificate'---
+ir.access: certificate.certificate_rule_company (noupdate switched, previous model was ir.rule)
+ir.access: certificate.key_rule_company (noupdate switched, previous model was ir.rule)
+# NOTHING TO DO: handled by base (ir.model.access/ir.rule to ir.access)

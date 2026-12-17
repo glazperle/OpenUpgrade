@@ -1,0 +1,23 @@
+<odoo>
+    <!-- provider_id is set by the post-migration of payment, which gives every
+         provider of this module its own record of the methods it served; the
+         record under this xmlid can be the one of another provider (e.g. of
+         another company), moving it would leave that provider without it -->
+    <xpath expr="//record[@id='payment_method_argencard']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_cabal']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_caixa']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_cencosud']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_codensa']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_cordial']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_cordobesa']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_lider']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_magna']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_mercado_livre']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_mercado_pago_wallet']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_naranja']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_nativa']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_oca']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_presto']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_shopping']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_tarjeta_mercadopago']/field[@name='provider_id']" position="replace" />
+</odoo>

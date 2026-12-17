@@ -1,0 +1,16 @@
+---Models in module 'l10n_latam_check'---
+---Fields in module 'l10n_latam_check'---
+l10n_latam_check / l10n_latam.check         / bank_account_id (many2one)    : NEW relation: res.partner.bank, hasdefault: compute
+l10n_latam_check / l10n_latam.check         / bank_id (many2one)            : DEL relation: res.bank
+# DONE: post-migration sets the bank account of the check partner at the v19 bank (res.bank, gone); without a v19 bank or an account at it, no bank account instead of the computed first one; test
+
+l10n_latam_check / l10n_latam.check         / company_id (many2one)         : not related anymore
+l10n_latam_check / l10n_latam.check         / company_id (many2one)         : now a function
+# NOTHING TO DO: the stored v19 value is the payment company, v20 only differs for checks moved between branches afterwards
+
+l10n_latam_check / l10n_latam.check         / website_message_ids (one2many): DEL relation: mail.message
+# NOTHING TO DO: not stored
+
+---XML records in module 'l10n_latam_check'---
+ir.access: l10n_latam_check.l10n_latam_check_comp_rule (noupdate switched, previous model was ir.rule)
+# NOTHING TO DO: base converts access rights and record rules to ir.access

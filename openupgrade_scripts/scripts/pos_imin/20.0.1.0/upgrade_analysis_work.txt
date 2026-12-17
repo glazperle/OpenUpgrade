@@ -1,0 +1,11 @@
+---Models in module 'pos_imin'---
+---Fields in module 'pos_imin'---
+pos_imin     / pos.printer              / printer_type (False)          : NEW selection_keys: ['epson_epos', 'imin'], mode: modify
+# DONE: post-migration, v19 printed on the iMin printer of the device when one was found and the configuration used other devices; v20 needs an iMin receipt printer on the configuration for that, so one is created for these configurations, with the cash drawer setting of the configuration. With a second receipt printer (the Epson printer of v19), the point of sale asks once per device for the default printer and falls back to the other one, as v19 fell back to the Epson printer
+
+---XML records in module 'pos_imin'---
+NEW ir.ui.view: pos_imin.view_pos_imin_printer_kanban
+NEW ir.ui.view: pos_imin.view_pos_printer_iot_form
+DEL ir.ui.view: pos_imin.pos_config_view_form_inherit_pos_imin
+DEL ir.ui.view: pos_imin.res_config_settings_view_form_inherit_pos_imin
+# NOTHING TO DO

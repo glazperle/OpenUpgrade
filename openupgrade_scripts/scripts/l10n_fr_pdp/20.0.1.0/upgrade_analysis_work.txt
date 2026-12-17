@@ -1,0 +1,38 @@
+---Models in module 'l10n_fr_pdp'---
+obsolete model pdp.config.wizard [transient]
+new model l10n_fr_pdp.annuaire.line [transient]
+new model l10n_fr_pdp.partner.lookup [transient]
+# NOTHING TO DO: no table data
+
+---Fields in module 'l10n_fr_pdp'---
+l10n_fr_pdp  / account.move             / l10n_fr_pdp_status (selection): selection_keys
+# NOTHING TO DO: unchanged keys (empty line of the analysis)
+
+l10n_fr_pdp  / account.move             / peppol_move_state (False)     : selection_keys removed: [skipped]
+# NOTHING TO DO here: field of account_peppol, whose pre-migration turns 'skipped' into 'error'
+
+l10n_fr_pdp  / account_edi_proxy_client.user / proxy_type (False)            : selection_keys removed: [l10n_it_edi, l10n_my_edi]
+# NOTHING TO DO: l10n_it_edi and l10n_my_edi still add these keys, the analysis only saw another load order
+
+l10n_fr_pdp  / l10n.fr.pdp.reports.flow / website_message_ids (one2many): DEL relation: mail.message
+# NOTHING TO DO: not stored
+
+l10n_fr_pdp  / res.partner              / invoice_edi_format (False)    : selection_keys removed: [ciusro, fa3_pl, it_edi_xml, oioubl_201, pint_sg, ubl_tr, vn_sinvoice]
+# NOTHING TO DO: keys of other modules: l10n_ro_edi, l10n_pl_edi, l10n_it_edi, l10n_sg_ubl_pint and l10n_vn_edi_viettel still add theirs (the analysis only saw another load order), l10n_dk renames oioubl_201 to oioubl_21, ubl_tr belongs to l10n_tr_nilvera (Enterprise in v20)
+
+---XML records in module 'l10n_fr_pdp'---
+NEW ir.access: l10n_fr_pdp.l10n_fr_pdp_annuaire_line
+NEW ir.access: l10n_fr_pdp.l10n_fr_pdp_partner_lookup
+# NOTHING TO DO: new access rights
+
+ir.access: l10n_fr_pdp.l10n_fr_pdp_reports_flow_company_rule (noupdate switched, previous model was ir.rule)
+DEL ir.model.access: l10n_fr_pdp.l10n_fr_pdp_config_wizard
+DEL ir.model.access: l10n_fr_pdp.l10n_fr_pdp_reports_flow_user
+DEL ir.model.access: l10n_fr_pdp.l10n_fr_pdp_reports_send_wizard_manager
+# NOTHING TO DO: base converts access rights and record rules to ir.access
+
+NEW ir.ui.view: l10n_fr_pdp.view_l10n_fr_pdp_annuaire_line_tree
+NEW ir.ui.view: l10n_fr_pdp.view_l10n_fr_pdp_partner_lookup_form
+DEL ir.ui.view: l10n_fr_pdp.account_journal_dashboard_kanban_view
+DEL ir.ui.view: l10n_fr_pdp.pdp_config_wizard_form
+# NOTHING TO DO

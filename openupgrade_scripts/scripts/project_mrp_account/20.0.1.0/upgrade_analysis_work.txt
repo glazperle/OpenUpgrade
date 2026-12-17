@@ -1,0 +1,7 @@
+---Models in module 'project_mrp_account'---
+---Fields in module 'project_mrp_account'---
+---XML records in module 'project_mrp_account'---
+NEW ir.ui.view: project_mrp_account.view_picking_type_form_inherit_project_mrp_account
+# DONE: post-migration: analytic_costs of manufacturing operation types set like the
+# install of v20 does (data file and compute); v20 books the work order costs of an
+# order to its project only with it, v19 always did

@@ -1,0 +1,11 @@
+<odoo>
+    <!-- payment_method_ids is a one2many in v20: writing None would delete the
+         methods the post-migration of payment linked to the provider -->
+    <record id="payment.payment_provider_demo" position="replace" />
+    <!-- provider_id is set by the post-migration of payment, which gives every
+         provider of this module its own record of the methods it served; the
+         record under this xmlid can be the one of another provider (e.g. of
+         another company), moving it would leave that provider without it -->
+    <xpath expr="//record[@id='payment_method_demo']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_unknown']/field[@name='provider_id']" position="replace" />
+</odoo>

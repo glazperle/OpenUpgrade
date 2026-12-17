@@ -1,0 +1,7 @@
+---Models in module 'l10n_fr_hr_holidays'---
+---Fields in module 'l10n_fr_hr_holidays'---
+l10n_fr_hr_holidays / res.company              / l10n_fr_reference_leave_type (many2one): DEL relation: hr.leave.type
+l10n_fr_hr_holidays / res.company              / l10n_fr_reference_work_entry_type (many2one): NEW relation: hr.work.entry.type, hasdefault: default
+# DONE: post-migration sets the reference work entry type to the work entry type hr_holidays merged the v19 reference time off type into, or to its copy for the country of the company (without these records: the work entry type linked in v19 by hr_work_entry_holidays); otherwise the v20 default (legal leave) stays; test
+
+---XML records in module 'l10n_fr_hr_holidays'---

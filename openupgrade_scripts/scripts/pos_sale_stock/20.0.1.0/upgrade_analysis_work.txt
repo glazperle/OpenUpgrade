@@ -1,0 +1,5 @@
+---Models in module 'pos_sale_stock'---
+---Fields in module 'pos_sale_stock'---
+---XML records in module 'pos_sale_stock'---
+NEW ir.ui.view: pos_sale_stock.message_body
+# NOTHING TO DO: the view was pos_sale.message_body in v19, it is created again; pos_sale_stock is installed automatically with pos_stock and pos_sale

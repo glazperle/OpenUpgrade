@@ -1,0 +1,10 @@
+---Models in module 'link_tracker'---
+---Fields in module 'link_tracker'---
+link_tracker / link.tracker             / utm_reference (reference)     : NEW
+# DONE: mass_mailing end-migration: links of a mailing refer to it
+
+---XML records in module 'link_tracker'---
+DEL ir.model.access: link_tracker.access_link_tracker_click_public
+DEL ir.model.access: link_tracker.access_link_tracker_code_public
+DEL ir.model.access: link_tracker.access_link_tracker_public
+# NOTHING TO DO: handled by base (ir.model.access/ir.rule to ir.access)

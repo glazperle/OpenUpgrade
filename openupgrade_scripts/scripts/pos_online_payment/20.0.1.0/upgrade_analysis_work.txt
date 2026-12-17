@@ -1,0 +1,9 @@
+---Models in module 'pos_online_payment'---
+---Fields in module 'pos_online_payment'---
+pos_online_payment / pos.payment.method       / is_online_payment (boolean)   : DEL
+# DONE: pre-migration, online payment methods get the stored type 'online', which replaces the flag in v20 (in v19 the computed type was 'online' for them)
+
+---XML records in module 'pos_online_payment'---
+NEW ir.ui.view: pos_online_payment.pos_payment_status
+NEW ir.ui.view: pos_online_payment.pos_state_header
+# NOTHING TO DO

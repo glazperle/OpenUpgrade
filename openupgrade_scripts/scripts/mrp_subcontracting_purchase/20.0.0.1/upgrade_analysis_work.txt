@@ -1,0 +1,7 @@
+---Models in module 'mrp_subcontracting_purchase'---
+---Fields in module 'mrp_subcontracting_purchase'---
+mrp_subcontracting_purchase / mrp.production           / subcontract_extra_move_id (many2one): NEW relation: account.move
+# NOTHING TO DO: new field, set when v20 posts the entry that neutralises the
+# subcontractor bill on the stock valuation account
+
+---XML records in module 'mrp_subcontracting_purchase'---

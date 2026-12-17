@@ -1,0 +1,74 @@
+---Models in module 'repair'---
+obsolete model stock.warn.insufficient.qty.repair [transient]
+new model repair.consumption.warning [transient]
+new model repair.consumption.warning.line [transient]
+# NOTHING TO DO
+
+new model repair.service.line
+# NOTHING TO DO: new model; v19 repairs had no service lines (services were added on
+# the quotation, those sale order lines stay as they are)
+
+---Fields in module 'repair'---
+repair       / account.move             / repair_order_id (many2one)    : NEW relation: repair.order
+repair       / repair.order             / invoice_ids (one2many)        : NEW relation: account.move, isfunction: function, stored
+# DONE: post-migration links the customer invoices of the sale order of a repair to it,
+# as the v20 compute does; with several repairs on one sale order an invoice goes to the
+# repair whose own sale order line it invoices, else to one that is not cancelled
+
+repair       / account.move.line        / repair_service_line_id (many2one): NEW relation: repair.service.line
+# NOTHING TO DO: new model
+
+repair       / product.template         / service_tracking (False)      : selection_keys added: [subcontract] (most likely nothing to do)
+# NOTHING TO DO: key of sale_purchase, see there
+
+repair       / repair.order             / product_uom (many2one)        : DEL relation: uom.uom
+repair       / repair.order             / uom_id (many2one)             : NEW relation: uom.uom, hasdefault: compute
+# DONE: pre-migration renames product_uom to uom_id, else the compute would take the unit of
+# the product instead of the unit of the repair
+
+repair       / repair.order             / repair_service_line_ids (one2many): NEW relation: repair.service.line
+# NOTHING TO DO: new model
+
+repair       / repair.order             / state (selection)             : selection_keys removed: [under_repair]
+# DONE: pre-migration sets repairs under repair to confirmed: v20 has no state for repairs
+# in progress, a confirmed repair is ended from there
+
+repair       / repair.order             / website_message_ids (one2many): DEL relation: mail.message
+# NOTHING TO DO: not stored
+
+repair       / repair.service.line      / description (text)            : NEW translate
+repair       / repair.service.line      / invoice_line_ids (one2many)   : NEW relation: account.move.line
+repair       / repair.service.line      / product_id (many2one)         : NEW relation: product.product
+repair       / repair.service.line      / quantity (float)              : NEW required, hasdefault: default
+repair       / repair.service.line      / repair_id (many2one)          : NEW relation: repair.order
+repair       / repair.service.line      / sale_line_id (one2many)       : NEW relation: sale.order.line
+repair       / repair.service.line      / sequence (integer)            : NEW hasdefault: default
+repair       / repair.service.line      / uom_id (many2one)             : NEW relation: uom.uom, required, hasdefault: compute
+repair       / sale.order.line          / repair_service_line_id (many2one): NEW relation: repair.service.line
+# NOTHING TO DO: new model
+
+---XML records in module 'repair'---
+NEW ir.access: repair.access_repair_consumption_warning
+NEW ir.access: repair.access_repair_consumption_warning_line
+NEW ir.access: repair.access_repair_service_line
+ir.access: repair.repair_order_rule (noupdate switched, previous model was ir.rule)
+# NOTHING TO DO: base converts ir.rule and ir.model.access to ir.access
+
+NEW ir.actions.act_window: repair.action_repair_consumption_warning
+NEW ir.actions.server: repair.action_unreserve
+# NOTHING TO DO
+
+DEL ir.model.access: repair.access_stock_warn_insufficient_qty_repair
+# NOTHING TO DO: base replaces ir.model.access by ir.access
+
+DEL ir.ui.menu: repair.repair_menu_product_product
+NEW ir.ui.view: repair.view_account_move_form_inherit_repair
+NEW ir.ui.view: repair.view_partner_form
+NEW ir.ui.view: repair.view_repair_consumption_warning_form
+DEL ir.ui.view: repair.stock_warn_insufficient_qty_repair_form_view
+# NOTHING TO DO
+
+# noupdate_changes.xml (repair.picking_type_warehouse0_repair, sequence_code 'RO' -> 'WH/RO/')
+# NOTHING TO DO: not loaded on purpose. sequence_code is the prefix of the sequence in v20
+# (related, not stored), and v19 already built that prefix from the warehouse code
+# ('<code>/RO/'). Loading 'WH/RO/' would change the prefix of a warehouse with another code

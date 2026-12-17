@@ -1,0 +1,35 @@
+---Models in module 'sale_timesheet'---
+---Fields in module 'sale_timesheet'---
+sale_timesheet / account.analytic.line    / order_id (many2one)           : module is now 'sale' ('sale_timesheet')
+# NOTHING TO DO: same column, the field moved to sale
+
+sale_timesheet / account.analytic.line    / product_id (False)            : NEW mode: modify, hasdefault: compute
+# NOTHING TO DO: existing timesheets keep their product; v20 sets it from the order line when that changes, and billable_type falls back to so_line.product_id
+
+sale_timesheet / account.analytic.line    / so_line (False)               : DEL mode: modify
+# NOTHING TO DO: the field stays in sale
+
+sale_timesheet / account.analytic.line    / timesheet_invoice_id (many2one): DEL relation: account.move
+# DONE: sale pre-migration copies it to reinvoice_move_id, which v20 uses for invoiced timesheets
+
+sale_timesheet / account.analytic.line    / timesheet_invoice_type (selection): DEL selection_keys: ['billable_fixed', 'billable_manual', 'billable_milestones', 'billable_time', 'non_billable', 'other_costs', 'other_revenues', 'service_revenues', 'timesheet_revenues']
+# DONE: pre-migration maps it to billable_type of sale_project for timesheets (lines with a project), with category_report 'costs'; end-migration of sale_project computes the other lines
+
+---XML records in module 'sale_timesheet'---
+ir.access: account.account_analytic_line_rule_billing_user (noupdate switched, previous model was ir.rule)
+ir.access: account.account_analytic_line_rule_readonly_user (noupdate switched, previous model was ir.rule)
+NEW ir.access: sale_timesheet.account_analytic_line_rule_billing_user
+NEW ir.access: sale_timesheet.account_analytic_line_rule_readonly_user
+# DONE: post-migration loads noupdate_changes.xml, which deactivates the account rules as a new install does and links the timesheet report to the invoice templates
+
+NEW ir.ui.view: sale_timesheet.account_analytic_line_view_search
+NEW ir.ui.view: sale_timesheet.hr_timesheet_line_search
+NEW ir.ui.view: sale_timesheet.portal_timesheet_table_with_total_inherit
+NEW ir.ui.view: sale_timesheet.project_project_view_card_inherit_sale_timesheet
+NEW ir.ui.view: sale_timesheet.project_project_view_card_inherit_sale_timesheet_so_button
+NEW ir.ui.view: sale_timesheet.report_timesheet_sale_timesheet
+NEW ir.ui.view: sale_timesheet.view_task_form2_inherit_sale_timesheet
+DEL ir.ui.view: sale_timesheet.project_project_view_kanban_inherit_sale_timesheet
+DEL ir.ui.view: sale_timesheet.project_project_view_kanban_inherit_sale_timesheet_so_button
+DEL ir.ui.view: sale_timesheet.view_hr_timesheet_line_graph_invoice_employee
+# NOTHING TO DO: new views; removed views go with the update

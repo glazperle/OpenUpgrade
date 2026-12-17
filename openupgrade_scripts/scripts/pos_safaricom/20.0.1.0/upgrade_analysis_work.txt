@@ -1,0 +1,13 @@
+---Models in module 'pos_safaricom'---
+---Fields in module 'pos_safaricom'---
+pos_safaricom / pos.payment              / safaricom_transaction_id (char): NEW
+# NOTHING TO DO: new feature
+
+pos_safaricom / pos.payment.method       / safaricom_identifier_type (selection): NEW selection_keys: ['paybill', 'till'], hasdefault: default
+pos_safaricom / pos.payment.method       / safaricom_paybill_number (char): NEW
+pos_safaricom / pos.payment.method       / safaricom_till_number (char)  : NEW
+# DONE: post-migration, the till number is the second part of business_short_code ('shortcode-tillnumber' in v19), which v19 sent as party B, as short code of the C2B URLs and in the QR codes; the identifier type is 'till' (default) like the v19 payments outside the test mode, methods in test mode get the identifier type 'paybill' with this number, v19 sent paybill transactions in test mode
+
+---XML records in module 'pos_safaricom'---
+NEW ir.ui.view: pos_safaricom.pos_order_receipt
+# NOTHING TO DO

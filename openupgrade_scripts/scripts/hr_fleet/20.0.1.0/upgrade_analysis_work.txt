@@ -1,0 +1,21 @@
+---Models in module 'hr_fleet'---
+---Fields in module 'hr_fleet'---
+hr_fleet     / fleet.vehicle            / mobility_card (char)          : DEL
+hr_fleet     / hr.employee              / mobility_card (char)          : DEL
+# NOTHING TO DO: no field in v20, the column is kept
+
+hr_fleet     / mail.activity.plan.template / responsible_type (False)      : DEL selection_keys: ['coach', 'employee', 'fleet_manager', 'manager', 'on_demand', 'other'], mode: modify
+# DONE: pre-migration: fleet_manager becomes on_demand (ask at launch), like the 'set default' ondelete of v19
+
+---XML records in module 'hr_fleet'---
+ir.access: hr_fleet.hr_fleet_rule_vehicle_visibility_hr_officier (noupdate switched, previous model was ir.rule)
+DEL ir.model.access: hr_fleet.hr_fleet_vehicle_access_right_hr_officer
+# NOTHING TO DO: handled by base (ir.model.access/ir.rule to ir.access)
+
+NEW ir.ui.view: hr_fleet.hr_employee_public_view_form
+DEL ir.ui.view: hr_fleet.hr_departure_wizard_view_form
+DEL ir.ui.view: hr_fleet.view_employee_filter
+# NOTHING TO DO: new view; obsolete views are removed by the module update
+
+DEL mail.activity.plan.template: hr_fleet.offboarding_fleet (noupdate)
+# DONE: post-migration: deleted, v20 has no offboarding step for the fleet manager

@@ -1,0 +1,31 @@
+<odoo>
+    <!-- provider_id is set by the post-migration of payment, which gives every
+         provider of this module its own record of the methods it served; the
+         record under this xmlid can be the one of another provider (e.g. of
+         another company), moving it would leave that provider without it -->
+    <xpath expr="//record[@id='payment_method_akulaku']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_appota']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_bank_bca']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_bank_permata']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_billease']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_bni']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_bri']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_bsi']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_cashalo']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_cebuana']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_cimb_niaga']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_jeniuspay']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_kfh']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_kredivo']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_linkaja']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_mandiri']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_ovo']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_qris']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_shopeepay']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_vietcapital']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_viettelpay']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_vnptwallet']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_vpbank']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_woori']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_zalopay']/field[@name='provider_id']" position="replace" />
+</odoo>

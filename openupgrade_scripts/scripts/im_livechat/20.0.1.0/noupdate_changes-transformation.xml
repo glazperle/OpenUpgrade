@@ -1,0 +1,5 @@
+<odoo>
+    <!-- the name of the default channel changes only while it is the v19 default
+         (im_livechat_channel_data_name in the post-migration) -->
+    <record id="im_livechat_channel_data" position="replace" />
+</odoo>

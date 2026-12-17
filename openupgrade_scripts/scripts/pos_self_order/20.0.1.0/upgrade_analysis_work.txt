@@ -1,0 +1,46 @@
+---Models in module 'pos_self_order'---
+---Fields in module 'pos_self_order'---
+pos_self_order / pos.category             / pos_config_ids (many2many)    : module is now 'point_of_sale' ('pos_self_order')
+# NOTHING TO DO: relation table and values kept
+
+pos_self_order / pos.config               / self_ordering_primary_color (char): NEW hasdefault: default
+# NOTHING TO DO: new feature
+
+pos_self_order / pos.config               / self_ordering_service_mode (selection): selection_keys added: [dynamic_qr] (most likely nothing to do)
+# NOTHING TO DO
+
+pos_self_order / pos.preset               / delivery_distance_unit (selection): NEW selection_keys: ['km', 'mi'], hasdefault: default
+pos_self_order / pos.preset               / delivery_from_address (char)  : NEW isfunction: function, stored
+pos_self_order / pos.preset               / delivery_from_city (char)     : NEW
+pos_self_order / pos.preset               / delivery_from_country_id (many2one): NEW relation: res.country
+pos_self_order / pos.preset               / delivery_from_latitude (float): NEW
+pos_self_order / pos.preset               / delivery_from_longitude (float): NEW
+pos_self_order / pos.preset               / delivery_from_state_id (many2one): NEW relation: res.country.state
+pos_self_order / pos.preset               / delivery_from_street (char)   : NEW
+pos_self_order / pos.preset               / delivery_from_zip (char)      : NEW
+# DONE: post-migration, the computed sender address of the existing presets is emptied: it falls back to the company address but has no coordinates (v20 locates it only when the address fields are written), so a radius would refuse every address. v20 checks the distance once the sender address is entered
+
+pos_self_order / pos.preset               / delivery_max_distance_km (float): NEW hasdefault: default
+# DONE: pre-migration, 0 (no limit) for the existing presets: v19 delivered to any address, and v20 measures the distance from coordinates that the migrated presets don't have yet; new presets get the default
+
+pos_self_order / pos.preset               / delivery_product_id (many2one): NEW relation: product.product, hasdefault: default
+pos_self_order / pos.preset               / delivery_product_price (float): NEW hasdefault: default
+pos_self_order / pos.preset               / free_delivery_min_amount (float): NEW
+# NOTHING TO DO: without delivery product, v20 adds no delivery fee, as in v19
+
+pos_self_order / pos.snooze               / type (False)                  : NEW selection_keys: ['product', 'self-ordering'], mode: modify
+# NOTHING TO DO: new feature
+
+---XML records in module 'pos_self_order'---
+NEW ir.ui.view: pos_self_order.DynamicQrReceipt
+NEW ir.ui.view: pos_self_order.pos_config_view_form_inherit_pos_self_order
+NEW ir.ui.view: pos_self_order.pos_order_change_receipt
+NEW ir.ui.view: pos_self_order.pos_order_receipt_header
+NEW ir.ui.view: pos_self_order.view_pos_preset_tree
+DEL ir.ui.view: pos_self_order.pos_self_view_pos_session_form
+NEW product.template: pos_self_order.product_delivery_template (noupdate)
+# NOTHING TO DO
+
+# noupdate_changes.xml: DONE: post-migration, loaded (the mail templates add the link to the receipt), translations of the changed fields deleted
+
+# pos_self_order_sms (new, installed during the migration): DONE: end-migration, the takeout and delivery presets of pos_restaurant lose the SMS receipt template its data give them, as v19 sent no SMS for self orders

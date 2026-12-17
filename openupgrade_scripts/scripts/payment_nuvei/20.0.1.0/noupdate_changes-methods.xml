@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <!-- Not generated. Noupdate changes of the method records the post-migration
+       of payment gives this module: the analysis matched their v19 record with
+       another provider module, so they are missing from noupdate_changes.xml.
+       Without provider_id, which the post-migration of payment sets -->
+  <record id="payment_method_card" model="payment.method">
+    <field name="support_manual_capture" eval="'none'"/>
+  </record>
+  <record id="payment_method_mastercard" model="payment.method">
+    <field name="sequence">50</field>
+  </record>
+  <record id="payment_method_visa" model="payment.method">
+    <field name="sequence">50</field>
+  </record>
+</odoo>

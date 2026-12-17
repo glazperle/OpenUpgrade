@@ -1,0 +1,12 @@
+---Models in module 'event_product'---
+---Fields in module 'event_product'---
+event_product / event.event.ticket       / additional_product_ids (many2many): NEW relation: product.product
+# NOTHING TO DO: new functionality
+
+event_product / event.event.ticket       / price_incl (float)            : DEL stored: False
+# NOTHING TO DO: not stored
+
+event_product / event.type.ticket        / additional_product_ids (many2many): NEW relation: product.product
+# NOTHING TO DO: new functionality
+
+---XML records in module 'event_product'---

@@ -1,0 +1,22 @@
+---Models in module 'pos_hr'---
+---Fields in module 'pos_hr'---
+pos_hr       / pos.config               / advanced_employee_ids (many2many): DEL relation: hr.employee
+pos_hr       / pos.config               / basic_employee_ids (many2many): DEL relation: hr.employee
+pos_hr       / pos.config               / cashier_employee_ids (many2many): NEW relation: hr.employee
+pos_hr       / pos.config               / manager_employee_ids (many2many): NEW relation: hr.employee
+pos_hr       / pos.config               / minimal_employee_ids (many2many): DEL relation: hr.employee
+pos_hr       / pos.config               / restrictive_employee_ids (many2many): NEW relation: hr.employee
+# DONE: pre-migration, renamed with their tables: basic to cashier, advanced to manager, minimal to restrictive (sales and payments without discounts and refunds, like minimal)
+# DONE: post-migration, an employee in several lists stays in the one of the role v19 gave (manager, then restrictive, then cashier), v20 checks the cashier list first
+# DONE: post-migration, v19 let all employees of the company log in when the basic list had no active employee, v20 only the listed ones: such configurations with employee login get the other employees of the company as cashiers, and the employees of point of sale managers as managers
+
+pos_hr       / pos.config               / supervised_employee_ids (many2many): NEW relation: hr.employee
+# NOTHING TO DO: new access level
+
+pos_hr       / pos.session              / logged_employee_ids (many2many): NEW relation: hr.employee, isfunction: function, stored
+# NOTHING TO DO: computed from the employee of the session
+
+---XML records in module 'pos_hr'---
+NEW ir.ui.view: pos_hr.view_pos_config_kanban_inherit_pos_hr
+NEW ir.ui.view: pos_hr.view_pos_session_form_inherit_pos_hr
+# NOTHING TO DO

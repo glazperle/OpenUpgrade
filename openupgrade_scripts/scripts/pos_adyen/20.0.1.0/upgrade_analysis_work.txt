@@ -1,0 +1,5 @@
+---Models in module 'pos_adyen'---
+---Fields in module 'pos_adyen'---
+---XML records in module 'pos_adyen'---
+DEL ir.ui.view: pos_restaurant_adyen.pos_payment_method_view_form_inherit_pos_restaurant_adyen
+# NOTHING TO DO: pos_restaurant_adyen and pos_self_order_adyen are merged into pos_adyen (apriori), the merchant account of pos_restaurant_adyen is a field of pos_adyen now and keeps its values

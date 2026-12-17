@@ -1,0 +1,7 @@
+---Models in module 'website_profile'---
+---Fields in module 'website_profile'---
+website_profile / gamification.badge       / publish_on (datetime)         : NEW
+website_profile / gamification.badge       / published_date (datetime)     : NEW
+# DONE: post-migration: published records get their creation date as published_date, the best date v19 kept (v20 stamps it at publication), unpublished ones none; publish_on (scheduled publication) stays empty
+
+---XML records in module 'website_profile'---

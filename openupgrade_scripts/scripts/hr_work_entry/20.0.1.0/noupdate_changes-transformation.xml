@@ -1,0 +1,39 @@
+<odoo>
+    <!-- the code changes are applied by the pre-migration, only where the new code is free
+         for the country (v20 allows one type per code and country); records that change only
+         their code are left out entirely -->
+    <xpath expr="//record[@id='l10n_au_work_entry_type_overtime_pto']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_au_work_entry_type_overtime_regular']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_au_work_entry_type_overtime_saturday']" position="replace" />
+    <xpath expr="//record[@id='l10n_au_work_entry_type_overtime_saturday_pto']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_au_work_entry_type_overtime_sunday']" position="replace" />
+    <xpath expr="//record[@id='l10n_au_work_entry_type_overtime_sunday_pto']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_bank_holiday']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_breast_feeding']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_credit_time']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_economic_unemployment']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_european']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_extra_legal']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_flemish_training_time_off']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_long_sick']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_maternity']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_medical_assistance']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_parental_time_off']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_partial_incapacity']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_paternity_company']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_paternity_legal']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_phc']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_recovery_additional']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_small_unemployment']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_solicitation_time_off']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_strike']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_training']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_training_time_off']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_unjustified_reason']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_unpredictable']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_be_work_entry_type_youth_time_off']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_ch_work_entry_type_bank_holiday']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_hk_work_entry_type_public_holiday']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='l10n_id_work_entry_type_public_holiday']/field[@name='code']" position="replace" />
+    <xpath expr="//record[@id='uae_public_holiday_entry_type']/field[@name='code']" position="replace" />
+</odoo>

@@ -1,0 +1,6 @@
+---Models in module 'board'---
+---Fields in module 'board'---
+---XML records in module 'board'---
+NEW ir.access: board.access_board_board_all
+DEL ir.model.access: board.access_board_board_all
+# NOTHING TO DO: handled by base (ir.model.access/ir.rule to ir.access)

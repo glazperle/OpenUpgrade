@@ -1,0 +1,10 @@
+---Models in module 'l10n_no'---
+---Fields in module 'l10n_no'---
+l10n_no      / res.partner              / l10n_no_bronnoysund_number (char): not stored anymore
+l10n_no      / res.partner              / l10n_no_bronnoysund_number (char): now a function
+# DONE: pre-migration copies the number into additional_identifiers['NO_EN'], which v20 computes it from; values failing the v20 check stay in the old column and are logged; test
+
+---XML records in module 'l10n_no'---
+DEL ir.ui.view: l10n_no.res_company_form_inherit_no
+DEL ir.ui.view: l10n_no.view_partner_form_inherit_l10n_no
+# NOTHING TO DO

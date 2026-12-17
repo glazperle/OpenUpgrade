@@ -1,0 +1,18 @@
+---Models in module 'website_sale_collect'---
+---Fields in module 'website_sale_collect'---
+website_sale_collect / payment.provider         / custom_mode (False)           : selection_keys added: [pay_on_invoice] (most likely nothing to do)
+# NOTHING TO DO
+
+---XML records in module 'website_sale_collect'---
+NEW ir.ui.view: website_sale_collect.payment_provider_form
+NEW ir.ui.view: website_sale_collect.sale_order_view_form
+DEL ir.ui.view: website_sale_collect_wishlist.unavailable_products_warning
+# NOTHING TO DO: new views; the view of the merged website_sale_collect_wishlist is removed
+# by the update
+
+# DONE: post-migration loads noupdate_changes.xml with noupdate_changes-transformation.xml:
+# the pay on site provider gets the redirect form and the sequence of v20; the website of
+# the pick-up carrier, the message of the provider, its methods (linked by the
+# post-migration of payment) and its live/test mode (set by the post-migration of payment
+# from the v19 state) stay as in v19. Pay on site providers disabled in v19 are archived by
+# payment and get is_live of the v20 data, so that they are live once unarchived

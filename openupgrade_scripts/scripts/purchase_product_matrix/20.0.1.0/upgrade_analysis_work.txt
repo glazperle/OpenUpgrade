@@ -1,0 +1,7 @@
+---Models in module 'purchase_product_matrix'---
+---Fields in module 'purchase_product_matrix'---
+purchase_product_matrix / purchase.order           / report_grids (boolean)        : DEL
+# NOTHING TO DO: the option is gone, v20 always prints the variant grids of an order
+# (v19 default); nothing to keep it in
+
+---XML records in module 'purchase_product_matrix'---

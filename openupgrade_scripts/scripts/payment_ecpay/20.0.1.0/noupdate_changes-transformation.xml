@@ -1,0 +1,15 @@
+<odoo>
+    <!-- provider_id is set by the post-migration of payment, which gives every
+         provider of this module its own record of the methods it served; the
+         record under this xmlid can be the one of another provider (e.g. of
+         another company), moving it would leave that provider without it -->
+    <xpath expr="//record[@id='payment_method_7eleven']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_bank_transfer']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_cvs']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_family_mart']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_hi_life']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_ipass_money']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_mobile_wallet']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_ok_mart']/field[@name='provider_id']" position="replace" />
+    <xpath expr="//record[@id='payment_method_twqr']/field[@name='provider_id']" position="replace" />
+</odoo>

@@ -1,0 +1,55 @@
+---Models in module 'website_sale_stock'---
+---Fields in module 'website_sale_stock'---
+website_sale_stock / product.product          / allow_out_of_stock_order (boolean): module is now 'website_sale' ('website_sale_stock')
+website_sale_stock / product.product          / available_threshold (float)   : module is now 'website_sale' ('website_sale_stock')
+website_sale_stock / product.product          / out_of_stock_message (html)   : module is now 'website_sale' ('website_sale_stock')
+website_sale_stock / product.product          / show_availability (boolean)   : module is now 'website_sale' ('website_sale_stock')
+# NOTHING TO DO: moved to website_sale, same columns
+
+website_sale_stock / product.product          / stock_notification_partner_ids (many2many): DEL relation: res.partner
+# DONE: post-migration: the partners waiting for a product get a product.stock.notification
+# (website_sale) of the website of the product, else of the partner if it sells for the
+# company of the product, else the first website of that company (or of any company)
+
+website_sale_stock / product.ribbon           / assign (False)                : DEL selection_keys: ['manual', 'new', 'out_of_stock', 'sale'], mode: modify
+# NOTHING TO DO: the keys are defined in website_sale
+
+website_sale_stock / product.template         / allow_out_of_stock_order (boolean): module is now 'website_sale' ('website_sale_stock')
+website_sale_stock / product.template         / available_threshold (float)   : module is now 'website_sale' ('website_sale_stock')
+website_sale_stock / product.template         / out_of_stock_message (html)   : module is now 'website_sale' ('website_sale_stock')
+website_sale_stock / product.template         / show_availability (boolean)   : module is now 'website_sale' ('website_sale_stock')
+# NOTHING TO DO: moved to website_sale, same columns
+
+website_sale_stock / res.partner              / pickup_delivery_method_id (many2one): NEW relation: delivery.carrier
+# DONE: post-migration: the pickup point addresses v19 flagged with is_pickup_location
+# (delivery) get the delivery method of an order delivered to them: delivery methods with
+# pickup points first, then confirmed orders, cancelled orders last, then orders with
+# pickup point data, then the latest. Flagged addresses without an order with a delivery
+# method keep none and are reported; open transfers to a flagged address with another
+# pickup delivery method are reported (v20 confirms and validates them only with a pickup
+# point address of their own method).
+# end-migration: open quotations and carts with v19 pickup point data choose their pickup
+# point again with set_pickup_location (address under the customer, fiscal position, and
+# the warehouse of the store with website_sale_collect); those whose delivery method has no
+# pickup points in v20, or whose choice fails, are reported
+
+---XML records in module 'website_sale_stock'---
+DEL ir.cron: website_sale_stock.ir_cron_send_availability_email
+# DONE: the pre-migration of website_sale renames it to
+# website_sale.ir_cron_send_availability_email (state kept)
+
+NEW ir.ui.view: website_sale_stock.choose_delivery_carrier_view_form_inherit_website_sale
+NEW ir.ui.view: website_sale_stock.pickup_address_on_checkout
+NEW ir.ui.view: website_sale_stock.pickup_delivery_method
+NEW ir.ui.view: website_sale_stock.sale_order_list_view_ecommerce
+NEW ir.ui.view: website_sale_stock.sale_order_view_form
+NEW ir.ui.view: website_sale_stock.view_picking_form_inherit_website_sale
+DEL ir.ui.view: website_sale_stock.availability_email_body
+DEL ir.ui.view: website_sale_stock.product_pages_tree_view
+DEL ir.ui.view: website_sale_stock.product_template_form_view_inherit_website_sale_stock
+DEL ir.ui.view: website_sale_stock.view_picking_form_inherit_website_sale_stock
+DEL ir.ui.view: website_sale_stock.website_sale_stock_cart_lines
+DEL ir.ui.view: website_sale_stock.website_sale_stock_product
+DEL ir.ui.view: website_sale_stock_wishlist.product_wishlist
+# NOTHING TO DO: new views; obsolete views (also of the merged website_sale_stock_wishlist)
+# are removed by the update

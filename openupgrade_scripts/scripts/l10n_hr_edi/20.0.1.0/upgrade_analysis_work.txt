@@ -1,0 +1,6 @@
+---Models in module 'l10n_hr_edi'---
+---Fields in module 'l10n_hr_edi'---
+l10n_hr_edi  / res.partner              / invoice_edi_format (False)    : selection_keys removed: [es_facturae, oioubl_201, pint_ae, pint_jp, pint_my, pint_sg, tw_ecpay, ubl_tr]
+# NOTHING TO DO: the analysis only saw another load order; the keys still come from their modules in v20, except oioubl_201 (see l10n_dk) and ubl_tr (l10n_tr_nilvera, Enterprise in v20)
+
+---XML records in module 'l10n_hr_edi'---

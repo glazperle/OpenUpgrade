@@ -1,0 +1,18 @@
+---Models in module 'account_payment'---
+---Fields in module 'account_payment'---
+account_payment / payment.provider         / available_pricelist_ids (many2many): NEW relation: product.pricelist
+# NOTHING TO DO: new option, empty means all pricelists
+
+---XML records in module 'account_payment'---
+ir.access: account_payment.payment_token_billing_rule (noupdate switched, previous model was ir.rule)
+# NOTHING TO DO: handled by base (ir.model.access/ir.rule to ir.access)
+
+DEL ir.ui.menu: account_payment.payment_method_menu
+DEL ir.ui.menu: account_payment.payment_token_menu
+DEL ir.ui.menu: account_payment.payment_transaction_menu
+NEW ir.ui.view: account_payment.payment_status
+DEL ir.ui.view: account_payment.portal_my_home_account_payment
+# NOTHING TO DO: removed by the update (not noupdate), the portal tile is now a portal.entry record
+
+NEW portal.entry: account_payment.portal_entry_overdue_invoices (noupdate)
+# NOTHING TO DO: new noupdate record is created

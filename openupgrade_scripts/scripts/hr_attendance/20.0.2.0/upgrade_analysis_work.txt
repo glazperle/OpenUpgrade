@@ -1,0 +1,239 @@
+---Models in module 'hr_attendance'---
+obsolete model hr.attendance.overtime.line
+obsolete model hr.attendance.overtime.rule
+obsolete model hr.attendance.overtime.ruleset
+# DONE: post-migration, v20 computes overtime with the time rules of hr_work_entry
+# (hr.time.rule):
+# - Rules: the rules of the module data have their v20 counterpart in the hr_work_entry data
+#   (employee schedule rule, which also covers the non-working days rule, and the UAE rules);
+#   their lines point to them. The rules made by hand become time rules for the employees whose
+#   current version has their ruleset (employee_domain with their ids), per company of the employees
+#   (v19 assigned rulesets across companies), active while a version still uses them: quantity
+#   rules with the schedule (schedule_day/week) or fixed hours (day/week), tolerances, rate;
+#   timing rules on working or non-working days per set of working days of the employee's
+#   schedule (apply_<weekday>, public holidays on non-working days only), with no expected hours
+#   so that all time in the window is overtime. The rate decides the sequence (rate_combination
+#   'max'). The v20 employee schedule rule keeps to the employees of the v19 default ruleset:
+#   employees with another ruleset and employees without ruleset leave it (fixed ids, so that new
+#   employees get it, as new v19 versions got the default ruleset). Employees without ruleset got
+#   no overtime in v19: the field default (hr_attendance/models/hr_version.py, ruleset_id,
+#   default=env.ref('hr_attendance.hr_attendance_default_ruleset')) finds no ruleset when the
+#   column is created at installation, the data is loaded after it, so versions existing then
+#   stay empty; a message gives their number and how to add them. The attendance types of the
+#   countries of the companies of these employees join the rule's condition (the v20 data lists
+#   the generic type only), with a message per company; a message names the companies whose new
+#   employees get no overtime that way. The UAE time rules keep to the employees of the UAE
+#   ruleset in companies of the Emirates (they apply to that country only, a message counts the
+#   others). Data rules changed by hand: the employee schedule rule passes its rate, tolerances
+#   and quantity to its v20 counterpart, changes of the others are reported, a deleted employee
+#   schedule rule too.
+# - Extra hours: v20 keeps overtime as attendances made by a rule (time_rule_id,
+#   source_attendance_id), cut from the end of the validated source (hr.time.rule._apply_output).
+#   Each approved or refused v19 line with positive hours becomes such an attendance (validated
+#   or refused, refused hours at the end), with the first time rule applying to the employee:
+#   converted from a rule of the line (compensable rules first, then by rate), else the one of the
+#   employee with the rate closest to the line's; the source keeps the rest, or becomes the first one when the extra hours cover
+#   it (an approved line if any). total_overtime (approved lines) keeps its
+#   v19 value. Lines still to approve stay with their draft attendance: validating it runs the
+#   converted rules. The legacy column overtime_line_id links each overtime attendance to its
+#   line (hr_holidays_attendance logs the credit of the compensable ones). When no time rule of the
+#   employee applies any more (ruleset changed since), the line's own rule is kept, with a message:
+#   running the rules on the source again drops that overtime.
+# - Not converted, with a message (evidence in the v20 code):
+#   - timing rules outside a schedule: _evaluate_period compares the time worked in the window
+#     with the reference schedule (expected_duration = sum_intervals(schedule & period_window))
+#     and takes the excess from the end; v19 took the time outside the schedule;
+#   - timing rules when the employee is off: rules condition on the type of the time
+#     (condition_work_entry_type_ids in _evaluate_rules), an attendance has no time off type;
+#   - rulesets adding the rates of overlapping rules ('sum'): _evaluate_rules runs the rules in
+#     sequence and each one reclassifies the time it takes, so a slice belongs to one rule
+#     (time_rule_id) with its rate; the rules keep their own rate;
+#   - approved undertime (negative lines): total_overtime sums worked_hours of validated
+#     attendances with a time rule (hr.employee._compute_total_overtime), worked_hours is never
+#     negative (_check_break_duration) and deficits are separate attendances
+#     (_apply_output, deficit branch);
+#   - lines without attendance (none with their employee and start) and the hours of a line
+#     longer than its attendance;
+#   - 'Pay Extra Hours' (paid) and the rate of a line, without a message: hr.time.rule and
+#     hr.attendance have no such field, the rate is the rule's.
+# - v19 differences kept: timing rules take the working days of the current schedule, v19 also
+#   took out the employee's time off days; employer_tolerance is the excess of the period in v20
+#   (_evaluate_period), the length of each overtime interval in v19.
+# - The xmlids of the obsolete records are removed, the tables are kept. A message names the
+#   companies that computed overtime in v19 whose attendance type no time rule covers.
+
+---Fields in module 'hr_attendance'---
+hr_attendance / hr.attendance            / break_duration (float)        : NEW
+# DONE: pre-migration: the time v19 left out of worked_hours (breaks of the schedule), so that
+# a recompute keeps the hours and the time rules do not count the break as overtime
+
+hr_attendance / hr.attendance            / day_of_date (selection)       : NEW selection_keys: ['0', '1', '2', '3', '4', '5', '6'], isfunction: function, stored
+# DONE: pre-migration: filled from date by SQL
+
+hr_attendance / hr.attendance            / expected_hours (float)        : DEL
+hr_attendance / hr.attendance            / linked_overtime_ids (many2many): DEL relation: hr.attendance.overtime.line, stored: False
+hr_attendance / hr.attendance            / overtime_hours (float)        : DEL
+hr_attendance / hr.attendance            / validated_overtime_hours (float): DEL
+# DONE: see the obsolete models: these sums of the lines are the overtime attendances now, the
+# columns are kept
+
+hr_attendance / hr.attendance            / in_image (binary)             : NEW attachment: True
+hr_attendance / hr.attendance            / overtime_attendance_ids (one2many): NEW relation: hr.attendance
+hr_attendance / hr.attendance            / source_attendance_id (many2one): NEW relation: hr.attendance
+hr_attendance / hr.attendance            / source_stale (boolean)        : NEW hasdefault: default
+hr_attendance / hr.attendance            / time_rule_id (many2one)       : NEW relation: hr.time.rule
+# DONE: see the obsolete models (overtime attendances of the v19 lines)
+
+hr_attendance / hr.attendance            / overtime_status (selection)   : DEL selection_keys: ['approved', 'refused', 'to_approve']
+hr_attendance / hr.attendance            / state (selection)             : NEW required, selection_keys: ['draft', 'refused', 'validated']
+# DONE: pre-migration: attendances with an overtime line to approve are draft, the other
+# closed ones validated (refused overtime did not refuse the worked time). Open attendances
+# follow the validation of their company, as new ones in v20. Refused v19 extra hours become
+# refused overtime attendances (see the obsolete models)
+
+hr_attendance / hr.attendance            / website_message_ids (one2many): DEL relation: mail.message
+# NOTHING TO DO
+
+hr_attendance / hr.attendance            / work_entry_type_id (many2one) : NEW relation: hr.work.entry.type, required, hasdefault: default
+# DONE: post-migration: the attendance work entry type of the company of the employee (the
+# column default only knows the company of the superuser)
+
+hr_attendance / hr.attendance.overtime.line / amount_rate (float)           : DEL required
+hr_attendance / hr.attendance.overtime.line / date (date)                   : DEL required
+hr_attendance / hr.attendance.overtime.line / duration (float)              : DEL required
+hr_attendance / hr.attendance.overtime.line / employee_id (many2one)        : DEL relation: hr.employee, required
+hr_attendance / hr.attendance.overtime.line / manual_duration (float)       : DEL
+hr_attendance / hr.attendance.overtime.line / rule_ids (many2many)          : DEL relation: hr.attendance.overtime.rule
+hr_attendance / hr.attendance.overtime.line / status (selection)            : DEL required, selection_keys: ['approved', 'refused', 'to_approve']
+hr_attendance / hr.attendance.overtime.line / time_start (datetime)         : DEL
+hr_attendance / hr.attendance.overtime.line / time_stop (datetime)          : DEL
+hr_attendance / hr.attendance.overtime.rule / amount_rate (float)           : DEL
+hr_attendance / hr.attendance.overtime.rule / base_off (selection)          : DEL required, selection_keys: ['quantity', 'timing']
+hr_attendance / hr.attendance.overtime.rule / description (html)            : DEL
+hr_attendance / hr.attendance.overtime.rule / employee_tolerance (float)    : DEL
+hr_attendance / hr.attendance.overtime.rule / employer_tolerance (float)    : DEL
+hr_attendance / hr.attendance.overtime.rule / expected_hours (float)        : DEL
+hr_attendance / hr.attendance.overtime.rule / expected_hours_from_contract (boolean): DEL
+hr_attendance / hr.attendance.overtime.rule / name (char)                   : DEL required
+hr_attendance / hr.attendance.overtime.rule / paid (boolean)                : DEL
+hr_attendance / hr.attendance.overtime.rule / quantity_period (selection)   : DEL selection_keys: ['day', 'week']
+hr_attendance / hr.attendance.overtime.rule / resource_calendar_id (many2one): DEL relation: resource.calendar
+hr_attendance / hr.attendance.overtime.rule / ruleset_id (many2one)         : DEL relation: hr.attendance.overtime.ruleset, required
+hr_attendance / hr.attendance.overtime.rule / sequence (integer)            : DEL
+hr_attendance / hr.attendance.overtime.rule / timing_start (float)          : DEL
+hr_attendance / hr.attendance.overtime.rule / timing_stop (float)           : DEL
+hr_attendance / hr.attendance.overtime.rule / timing_type (selection)       : DEL selection_keys: ['leave', 'non_work_days', 'schedule', 'work_days']
+hr_attendance / hr.attendance.overtime.ruleset / active (boolean)              : DEL
+hr_attendance / hr.attendance.overtime.ruleset / company_id (many2one)         : DEL relation: res.company
+hr_attendance / hr.attendance.overtime.ruleset / country_id (many2one)         : DEL relation: res.country
+hr_attendance / hr.attendance.overtime.ruleset / description (html)            : DEL
+hr_attendance / hr.attendance.overtime.ruleset / name (char)                   : DEL required
+hr_attendance / hr.attendance.overtime.ruleset / rate_combination_mode (selection): DEL required, selection_keys: ['max', 'sum']
+hr_attendance / hr.attendance.overtime.ruleset / rule_ids (one2many)           : DEL relation: hr.attendance.overtime.rule
+hr_attendance / hr.employee              / overtime_ids (one2many)       : DEL relation: hr.attendance.overtime.line
+hr_attendance / hr.version               / ruleset_id (many2one)         : DEL relation: hr.attendance.overtime.ruleset
+# NOTHING TO DO: see the obsolete models
+
+hr_attendance / hr.time.rule             / condition_work_entry_type_ids (False): NEW mode: modify, hasdefault: default
+# NOTHING TO DO: default for new rules
+
+hr_attendance / hr.version               / attendance_based (boolean)    : NEW hasdefault: default
+hr_attendance / res.company              / attendance_based (boolean)    : NEW hasdefault: default
+hr_attendance / res.company              / attendance_break_management (boolean): NEW
+hr_attendance / res.company              / attendance_capture_check_in (boolean): NEW hasdefault: default
+hr_attendance / res.company              / single_check_in (boolean)     : NEW
+# NOTHING TO DO: new options, off as in a new database
+
+hr_attendance / res.company              / attendance_overtime_validation (selection): DEL selection_keys: ['by_manager', 'no_validation']
+hr_attendance / res.company              / attendance_validation (selection): NEW selection_keys: ['manual_validation', 'no_validation', 'tolerance_validation'], hasdefault: default
+# DONE: pre-migration: by_manager becomes manual_validation (approving the worked day creates
+# its overtime in v20; tolerance_validation would approve days without expected hours on its own)
+
+hr_attendance / res.company              / attendance_validation_tolerance (float): NEW hasdefault: default
+# NOTHING TO DO: only used by tolerance_validation
+
+hr_attendance / res.company              / attendance_work_entry_type_id (many2one): NEW relation: hr.work.entry.type, hasdefault: compute
+# NOTHING TO DO: computed by the ORM (attendance type of the country of the company, else the
+# generic one)
+
+hr_attendance / res.company              / auto_check_out_mode (selection): NEW selection_keys: ['specific_time', 'tolerance'], hasdefault: default
+hr_attendance / res.company              / auto_check_out_specific_time (float): NEW hasdefault: default
+# NOTHING TO DO: default tolerance is the v19 behaviour
+
+hr_attendance / res.company              / hr_attendance_display_overtime (boolean): DEL
+hr_attendance / res.company              / overtime_company_threshold (integer): DEL
+hr_attendance / res.company              / overtime_employee_threshold (integer): DEL
+# NOTHING TO DO: v20 shows the extra hours always; the thresholds were unused in v19 already
+# (the tolerances are on the rules)
+
+---XML records in module 'hr_attendance'---
+DEL hr.attendance.overtime.rule: hr_attendance.hr_attendance_overtime_employee_schedule_rule (noupdate)
+DEL hr.attendance.overtime.rule: hr_attendance.hr_attendance_overtime_non_working_days_rule (noupdate)
+DEL hr.attendance.overtime.rule: hr_attendance.hr_attendance_overtime_rule_1_ae (noupdate)
+DEL hr.attendance.overtime.rule: hr_attendance.hr_attendance_overtime_rule_2_ae (noupdate)
+DEL hr.attendance.overtime.rule: hr_attendance.hr_attendance_overtime_rule_3_ae (noupdate)
+DEL hr.attendance.overtime.rule: hr_attendance.hr_attendance_overtime_rule_4_ae (noupdate)
+DEL hr.attendance.overtime.ruleset: hr_attendance.hr_attendance_default_ruleset (noupdate)
+DEL hr.attendance.overtime.ruleset: hr_attendance.l10n_ae_hr_attendance_overtime_ruleset (noupdate)
+# DONE: post-migration: xmlids removed, see the obsolete models
+
+NEW ir.access: hr_attendance.access_hr_time_rule_attendance_admin
+NEW ir.access: hr_attendance.access_hr_work_entry_type_attendance_reader
+ir.access: hr_attendance.hr_attendance_rule_attendance_admin (noupdate switched, previous model was ir.rule)
+ir.access: hr_attendance.hr_attendance_rule_attendance_manager_restrict (noupdate switched, previous model was ir.rule)
+NEW ir.access: hr_attendance.hr_attendance_rule_attendance_own
+ir.access: hr_attendance.hr_attendance_rule_attendance_simple_user (noupdate switched, previous model was ir.rule)
+ir.access: hr_attendance.hr_attendance_rule_employee_company (noupdate switched, previous model was ir.rule)
+DEL ir.model.access: hr_attendance.access_hr_attendance_admin
+DEL ir.model.access: hr_attendance.access_hr_attendance_officer
+DEL ir.model.access: hr_attendance.access_hr_attendance_overtime_line_officer
+DEL ir.model.access: hr_attendance.access_hr_attendance_overtime_line_own_reader
+DEL ir.model.access: hr_attendance.access_hr_attendance_overtime_rule_admin
+DEL ir.model.access: hr_attendance.access_hr_attendance_overtime_rule_officer
+DEL ir.model.access: hr_attendance.access_hr_attendance_overtime_rule_user
+DEL ir.model.access: hr_attendance.access_hr_attendance_overtime_ruleset_admin
+DEL ir.model.access: hr_attendance.access_hr_attendance_overtime_ruleset_hr_manager
+DEL ir.model.access: hr_attendance.access_hr_attendance_own_reader
+DEL ir.model.access: hr_attendance.access_hr_attendance_user
+DEL ir.rule: hr_attendance.hr_attendance_overtime_line_rule_admin (noupdate)
+DEL ir.rule: hr_attendance.hr_attendance_overtime_line_rule_employee_company (noupdate)
+DEL ir.rule: hr_attendance.hr_attendance_overtime_line_rule_officer (noupdate)
+DEL ir.rule: hr_attendance.hr_attendance_overtime_line_rule_own_reader (noupdate)
+DEL ir.rule: hr_attendance.hr_attendance_overtime_ruleset_rule (noupdate)
+DEL ir.rule: hr_attendance.hr_attendance_overtime_ruleset_rule_group_hr_attendance_manager (noupdate)
+# NOTHING TO DO: ACLs and rules are converted by base
+
+NEW ir.actions.act_window: hr_attendance.hr_attendance_my_action
+DEL ir.actions.act_window: hr_attendance.hr_attendance_overtime_rule_action
+DEL ir.actions.act_window: hr_attendance.hr_attendance_overtime_ruleset_action
+NEW ir.actions.server: hr_attendance.action_attendance_refuse
+NEW ir.actions.server: hr_attendance.action_attendance_reset_to_draft
+NEW ir.actions.server: hr_attendance.action_attendance_validate
+NEW ir.cron: hr_attendance.hr_attendance_day_undertime_rules_cron
+NEW ir.cron: hr_attendance.hr_attendance_week_time_rules_cron
+NEW ir.model.constraint: hr_attendance.constraint_res_company_check_auto_check_out_specific_time_range
+DEL ir.model.constraint: hr_attendance.constraint_hr_attendance_overtime_line_overtime_start_before_end
+DEL ir.model.constraint: hr_attendance.constraint_hr_attendance_overtime_rule_timing_start_is_hour
+DEL ir.model.constraint: hr_attendance.constraint_hr_attendance_overtime_rule_timing_stop_is_hour
+NEW ir.ui.menu: hr_attendance.menu_hr_attendance_management_list
+NEW ir.ui.menu: hr_attendance.menu_hr_attendance_my_attendances
+NEW ir.ui.menu: hr_attendance.menu_hr_attendance_time_rules
+NEW ir.ui.menu: hr_attendance.menu_hr_attendance_work_entry_type
+DEL ir.ui.menu: hr_attendance.menu_hr_attendance_overtime_rulesets
+DEL ir.ui.menu: hr_attendance.menu_hr_attendance_overview
+NEW ir.ui.view: hr_attendance.hr_attendance_create_view_form
+NEW ir.ui.view: hr_attendance.hr_attendance_employee_calendar_view
+NEW ir.ui.view: hr_attendance.hr_attendance_my_calendar_view
+NEW ir.ui.view: hr_attendance.hr_attendance_my_form_view
+NEW ir.ui.view: hr_attendance.hr_contract_template_view_form
+NEW ir.ui.view: hr_attendance.hr_version_list_view_enhanced_hr_attendance_base
+NEW ir.ui.view: hr_attendance.hr_version_search_view_enhanced_hr_attendance
+DEL ir.ui.view: hr_attendance.hr_attendance_employee_simple_tree_view
+DEL ir.ui.view: hr_attendance.hr_attendance_overtime_rule_view_form
+DEL ir.ui.view: hr_attendance.hr_attendance_overtime_rule_view_list
+DEL ir.ui.view: hr_attendance.hr_attendance_overtime_ruleset_view_filter
+DEL ir.ui.view: hr_attendance.hr_attendance_overtime_ruleset_view_form
+DEL ir.ui.view: hr_attendance.hr_attendance_overtime_ruleset_view_list
+NEW res.groups: hr_attendance.group_hr_attendance_own
+# NOTHING TO DO: implied by the attendance officers and by the template of new users; existing
+# users without attendance rights do not get it, they could not edit their attendances in v19

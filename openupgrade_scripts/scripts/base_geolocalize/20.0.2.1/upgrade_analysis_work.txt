@@ -1,0 +1,7 @@
+---Models in module 'base_geolocalize'---
+---Fields in module 'base_geolocalize'---
+base_geolocalize / res.partner              / should_be_geolocalized (boolean): NEW hasdefault: default
+# NOTHING TO DO: the new column gets the default False, not the compute, so existing partners are not queued for geolocation
+---XML records in module 'base_geolocalize'---
+NEW ir.cron: base_geolocalize.ir_cron_geolocalize_required_partners
+# NOTHING TO DO: new data

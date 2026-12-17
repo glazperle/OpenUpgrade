@@ -1,0 +1,5 @@
+---Models in module 'bus'---
+---Fields in module 'bus'---
+---XML records in module 'bus'---
+DEL ir.model.access: bus.access_bus_bus
+# NOTHING TO DO: handled by base (ir.model.access/ir.rule to ir.access); the v19 record granted no operation, v20 has none

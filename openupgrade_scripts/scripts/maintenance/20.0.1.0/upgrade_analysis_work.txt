@@ -1,0 +1,61 @@
+---Models in module 'maintenance'---
+---Fields in module 'maintenance'---
+hr_maintenance / maintenance.equipment    / equipment_assign_to (selection): selection_keys removed: [department, employee]
+maintenance  / maintenance.equipment    / equipment_assign_to (selection): previously in module hr_maintenance
+# NOTHING TO DO: column and values kept, hr_maintenance adds its values again; the field's xmlid moves natively
+
+maintenance  / maintenance.equipment    / equipment_req_properties_definition (properties_definition): NEW
+# NOTHING TO DO: new feature
+
+maintenance  / maintenance.request      / archive (boolean)             : DEL
+# DONE: pre-migration: state 'cancelled', see state
+
+maintenance  / maintenance.request      / email_cc (char)               : DEL
+# NOTHING TO DO: mail.thread.cc is gone in v20, the column is kept
+
+maintenance  / maintenance.request      / equipment_req_properties (properties): NEW hasdefault: compute
+# NOTHING TO DO: new feature
+
+maintenance  / maintenance.request      / instruction_google_slide (char): DEL
+maintenance  / maintenance.request      / instruction_pdf (binary)      : DEL attachment: True
+maintenance  / maintenance.request      / instruction_type (selection)  : DEL selection_keys: ['google_slide', 'pdf', 'text']
+# DONE: pre-migration: only text instructions are left; a Google Slide link is appended to the text, the PDF becomes an ordinary attachment of the request (visible in the chatter)
+
+maintenance  / maintenance.request      / kanban_state (selection)      : DEL required, selection_keys: ['blocked', 'done', 'normal']
+# DONE: pre-migration: see state
+
+maintenance  / maintenance.request      / request_date (date)           : DEL
+# NOTHING TO DO: column kept, v20 uses the creation and schedule dates
+
+maintenance  / maintenance.request      / state (selection)             : NEW required, selection_keys: ['approved', 'cancelled', 'changes_requested', 'done', 'normal'], hasdefault: default
+# DONE: pre-migration: cancelled if archived, done in a done stage, changes_requested if blocked, approved if ready for the next stage, normal otherwise
+
+maintenance  / maintenance.request      / user_id (many2one)            : DEL relation: res.users
+maintenance  / maintenance.request      / user_ids (many2many)          : NEW relation: res.users, hasdefault: compute
+# DONE: pre-migration: relation table created and filled from user_id, so the ORM does not add the technician of the equipment
+
+maintenance  / maintenance.stage        / done (boolean)                : DEL
+# DONE: pre-migration: see state
+
+maintenance  / maintenance.stage        / maintenance_team_ids (many2many): NEW relation: maintenance.team
+# NOTHING TO DO: empty means all teams, as in v19
+
+---XML records in module 'maintenance'---
+ir.access: maintenance.equipment_request_rule_admin_user (noupdate switched, previous model was ir.rule)
+ir.access: maintenance.equipment_request_rule_user (noupdate switched, previous model was ir.rule)
+ir.access: maintenance.equipment_rule_admin_user (noupdate switched, previous model was ir.rule)
+ir.access: maintenance.equipment_rule_user (noupdate switched, previous model was ir.rule)
+ir.access: maintenance.maintenance_equipment_category_comp_rule (noupdate switched, previous model was ir.rule)
+ir.access: maintenance.maintenance_equipment_comp_rule (noupdate switched, previous model was ir.rule)
+ir.access: maintenance.maintenance_request_comp_rule (noupdate switched, previous model was ir.rule)
+ir.access: maintenance.maintenance_team_comp_rule (noupdate switched, previous model was ir.rule)
+DEL ir.model.access: maintenance.access_equipment_admin_user
+DEL ir.model.access: maintenance.access_equipment_user
+DEL ir.model.access: maintenance.access_maintenance_system_user
+# NOTHING TO DO: handled by base (ir.model.access/ir.rule to ir.access)
+
+DEL ir.ui.menu: maintenance.menu_m_request_calendar
+NEW ir.ui.view: maintenance.hr_equipment_request_view_card
+NEW ir.ui.view: maintenance.hr_equipment_stage_view_form
+# NOTHING TO DO
+# DONE: post-migration: noupdate_changes loaded (icon of the activity type)

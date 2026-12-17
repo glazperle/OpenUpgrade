@@ -1,0 +1,16 @@
+---Models in module 'payment_aps'---
+---Fields in module 'payment_aps'---
+---XML records in module 'payment_aps'---
+DEL ir.ui.view: payment_aps.redirect_form
+# DONE: the noupdate changes point the provider of the module data to payment.generic_redirect_form, the end-migration of payment its copies, so the obsolete view can be deleted
+
+NEW payment.method: payment_aps.payment_method_amex (noupdate)
+NEW payment.method: payment_aps.payment_method_benefit (noupdate)
+NEW payment.method: payment_aps.payment_method_knet [renamed from payment module] (noupdate)
+NEW payment.method: payment_aps.payment_method_mada [renamed from payment module] (noupdate)
+NEW payment.method: payment_aps.payment_method_mastercard (noupdate)
+NEW payment.method: payment_aps.payment_method_meeza [renamed from payment module] (noupdate)
+NEW payment.method: payment_aps.payment_method_naps [renamed from payment module] (noupdate)
+NEW payment.method: payment_aps.payment_method_omannet [renamed from payment module] (noupdate)
+NEW payment.method: payment_aps.payment_method_visa (noupdate)
+# DONE: the post-migration of payment gives this provider a record of every method it served in v19, under these xmlids; post-migration loads noupdate_changes.xml with noupdate_changes-transformation.xml (without provider_id, set by payment) and noupdate_changes-methods.xml (the changes of the methods the analysis matched with another provider module); methods new to the provider are created inactive by the module data; the end-migration of payment deletes the methods v20 dropped (archives them if a transaction or token refers to them) and aligns the copies of the provider

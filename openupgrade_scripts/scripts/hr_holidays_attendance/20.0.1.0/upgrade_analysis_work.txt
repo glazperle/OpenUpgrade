@@ -1,0 +1,26 @@
+---Models in module 'hr_holidays_attendance'---
+---Fields in module 'hr_holidays_attendance'---
+hr_holidays_attendance / hr.attendance.overtime.line / compensable_as_leave (boolean): DEL
+# DONE: end-migration: the leave types that deducted extra hours without allocation require an allocation in v20 (their time off was limited to the extra hours). Each employee gets a validated allocation per such type for the time off taken on it, and on the type used most (else the first one of the company's country) also the extra hours left: approved compensable hours less validated allocations of deducting types and the time off taken; in days for types counted in days. Pending allocations of deducting types and employees who used more than approved are reported. v20 credits new extra hours through time rules (hr.time.rule allocation_type_id), which hr_attendance converts from the v19 rules (see the rules below)
+
+hr_holidays_attendance / hr.attendance.overtime.rule / compensable_as_leave (boolean): DEL
+# DONE: end-migration: the time rules hr_attendance converted from compensable v19 rules credit their extra hours to a type that deducted extra hours (the one of the rule's country first, as for the allocations above) at 100 % (allocation_type_id, leave_compensation_rate); a time rule standing for compensable and other v19 rules is reported. The overtime attendances hr_attendance made from compensable v19 lines are logged as credited (hr.time.rule.allocation.log) on the allocation of that type, else on the one holding the extra hours left, so that running the time rules on them again takes their share back first (_reverse_allocation_credits) instead of crediting the hours twice
+
+hr_holidays_attendance / hr.leave.type            / overtime_deductible (boolean) : DEL
+# DONE: see compensable_as_leave of the overtime lines; the value stays in the hr_leave_type table
+
+---XML records in module 'hr_holidays_attendance'---
+DEL hr.leave.type: hr_holidays.holiday_status_extra_hours (noupdate)
+# DONE: merged into a work entry type by hr_holidays, the xmlid stays on it
+
+NEW ir.ui.view: hr_holidays_attendance.view_attendance_overtime_leave_form
+NEW ir.ui.view: hr_holidays_attendance.view_attendance_search_inherit_holidays
+NEW ir.ui.view: hr_holidays_attendance.view_attendance_tree_inherit_holidays
+DEL ir.ui.view: hr_holidays_attendance.hr_attendance_employee_simple_tree_view
+DEL ir.ui.view: hr_holidays_attendance.hr_attendance_holidays_hr_leave_allocation_view_form_inherit
+DEL ir.ui.view: hr_holidays_attendance.hr_attendance_overtime_rule_view_form
+DEL ir.ui.view: hr_holidays_attendance.hr_employee_view_form_inherit
+DEL ir.ui.view: hr_holidays_attendance.hr_leave_type_view_form
+DEL ir.ui.view: hr_holidays_attendance.hr_leave_view_form
+DEL ir.ui.view: hr_holidays_attendance.view_attendance_overtime_line_list
+# NOTHING TO DO

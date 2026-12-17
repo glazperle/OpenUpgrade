@@ -1,0 +1,18 @@
+---Models in module 'payment_redsys'---
+---Fields in module 'payment_redsys'---
+payment_redsys / payment.provider         / code (False)                  : selection_keys added: [qfpay] (most likely nothing to do)
+# NOTHING TO DO
+
+---XML records in module 'payment_redsys'---
+DEL ir.ui.view: payment_redsys.redirect_form
+# DONE: the noupdate changes point the provider of the module data to payment.generic_redirect_form, the end-migration of payment its copies, so the obsolete view can be deleted
+
+NEW payment.method: payment_redsys.payment_method_amex (noupdate)
+NEW payment.method: payment_redsys.payment_method_bizum (noupdate)
+NEW payment.method: payment_redsys.payment_method_card (noupdate)
+NEW payment.method: payment_redsys.payment_method_diners (noupdate)
+NEW payment.method: payment_redsys.payment_method_jcb (noupdate)
+NEW payment.method: payment_redsys.payment_method_mastercard (noupdate)
+NEW payment.method: payment_redsys.payment_method_unionpay (noupdate)
+NEW payment.method: payment_redsys.payment_method_visa (noupdate)
+# DONE: the post-migration of payment gives this provider a record of every method it served in v19, under these xmlids; post-migration loads noupdate_changes.xml and noupdate_changes-methods.xml (the changes of the methods the analysis matched with another provider module); methods new to the provider are created inactive by the module data; the end-migration of payment deletes the methods v20 dropped (archives them if a transaction or token refers to them) and aligns the copies of the provider; post-migration allows tokenization on the copies of the provider as well, as the module data does (v19 had no tokenization for Redsys)

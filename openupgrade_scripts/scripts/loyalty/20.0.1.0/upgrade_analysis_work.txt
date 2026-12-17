@@ -1,0 +1,46 @@
+---Models in module 'loyalty'---
+---Fields in module 'loyalty'---
+loyalty      / loyalty.card             / points (float)                : not stored anymore
+loyalty      / loyalty.card             / points (float)                : now a function
+# DONE: pre-migration: the balance is the sum of the history in v20; a history line 'Balance before the upgrade' covers the difference to the stored v19 balance, so every card keeps its points
+
+loyalty      / loyalty.card             / program_id (many2one)         : now required
+# NOTHING TO DO: cards are created from their program; cards without one keep the column without NOT NULL, which the ORM reports
+
+loyalty      / loyalty.card             / website_message_ids (one2many): DEL relation: mail.message
+# NOTHING TO DO
+
+loyalty      / loyalty.history          / _order                        : _order is now 'points_changed_date desc, id desc' ('id desc')
+loyalty      / loyalty.history          / expiration_date (date)        : NEW
+loyalty      / loyalty.history          / linked_loyalty_history_id (many2one): NEW relation: loyalty.history
+# DONE: post-migration: consumptions of v19 linked to the awards of v19 (_settle_outstanding_debt of v20, oldest first), otherwise the next award, which may expire, would cover them. Migrated awards have no expiration date
+
+loyalty      / loyalty.history          / points_changed_date (datetime): NEW required
+# DONE: pre-migration: creation date of the line
+# DONE: pre-migration: lines with negative amounts count on the other side, lines that award and consume are split in two (new constraints)
+
+loyalty      / loyalty.program          / expire_after (integer)        : NEW
+loyalty      / loyalty.program          / once_per_user (boolean)       : NEW
+loyalty      / loyalty.program          / partner_ids (many2many)       : NEW relation: res.partner
+# NOTHING TO DO: new features, no expiration and no restriction by default
+
+---XML records in module 'loyalty'---
+ir.access: loyalty.loyalty_history_company_rule (noupdate switched, previous model was ir.rule)
+ir.access: loyalty.sale_loyalty_card_company_rule (noupdate switched, previous model was ir.rule)
+ir.access: loyalty.sale_loyalty_program_company_rule (noupdate switched, previous model was ir.rule)
+ir.access: loyalty.sale_loyalty_reward_company_rule (noupdate switched, previous model was ir.rule)
+ir.access: loyalty.sale_loyalty_rule_company_rule (noupdate switched, previous model was ir.rule)
+DEL ir.model.access: loyalty.access_loyalty_card
+DEL ir.model.access: loyalty.access_loyalty_card_update_balance_user
+DEL ir.model.access: loyalty.access_loyalty_generate_wizard
+DEL ir.model.access: loyalty.access_loyalty_history
+DEL ir.model.access: loyalty.access_loyalty_mail
+DEL ir.model.access: loyalty.access_loyalty_program
+DEL ir.model.access: loyalty.access_loyalty_reward
+DEL ir.model.access: loyalty.access_loyalty_rule
+# NOTHING TO DO: handled by base (ir.model.access/ir.rule to ir.access)
+
+NEW ir.model.constraint: loyalty.constraint_loyalty_history_issued_and_used_positive
+NEW ir.model.constraint: loyalty.constraint_loyalty_history_issued_or_used
+NEW ir.model.constraint: loyalty.constraint_loyalty_program_check_expire_after
+# NOTHING TO DO: history lines satisfy the new constraints after the pre-migration

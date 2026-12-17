@@ -1,0 +1,6 @@
+---Models in module 'l10n_ie'---
+---Fields in module 'l10n_ie'---
+---XML records in module 'l10n_ie'---
+NEW account.report.expression: l10n_ie.l10n_ie_tr_E1_goods_tag
+NEW account.report.expression: l10n_ie.l10n_ie_tr_E1_triangular_tag
+# NOTHING TO DO: updatable tax report data; obsolete expressions archive their tags still used on journal items. Existing taxes get the tags of new report lines when the fiscal localization is reloaded (accounting settings)

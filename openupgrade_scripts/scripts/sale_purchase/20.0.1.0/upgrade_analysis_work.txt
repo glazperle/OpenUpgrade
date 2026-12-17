@@ -1,0 +1,16 @@
+---Models in module 'sale_purchase'---
+---Fields in module 'sale_purchase'---
+sale_purchase / product.template         / service_to_purchase (boolean) : DEL
+sale_purchase / product.template         / service_tracking (False)      : NEW selection_keys: ['event', 'no', 'partnership', 'subcontract'], mode: modify
+# DONE: post-migration: a service with service_to_purchase set (for any company that can
+# use it, the v19 field was company dependent; a company without own value reads the
+# default of the field) gets the service tracking 'subcontract' and can be purchased, as
+# v20 requires. Services with another tracking (task, repair, ...) or with a re-invoicing
+# policy keep their tracking (v20 allows only one), services without vendor stay as they
+# are (v20 refuses every write on them); these and services subcontracted for some
+# companies only are logged
+
+---XML records in module 'sale_purchase'---
+NEW ir.ui.view: sale_purchase.product_template_form_view
+DEL ir.ui.view: sale_purchase.product_template_form_view_inherit
+# NOTHING TO DO

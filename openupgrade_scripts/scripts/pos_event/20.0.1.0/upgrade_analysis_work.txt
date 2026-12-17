@@ -1,0 +1,7 @@
+---Models in module 'pos_event'---
+---Fields in module 'pos_event'---
+pos_event    / event.registration       / uuid (char)                   : NEW
+pos_event    / event.registration.answer / uuid (char)                   : NEW
+# DONE: pre-migration, a uuid per record; the default of the new column would give all existing records the same uuid
+
+---XML records in module 'pos_event'---

@@ -174,3 +174,137 @@ class TestOpenupgradeFramework(TransactionCase):
                 for output in logs.output
             )
         )
+
+    def _unlink_obsolete(self, record):
+        """Delete like ir.model.data#_process_end, return the warnings of the patch"""
+        with (
+            self.assertNoLogs("odoo.sql_db", level="ERROR"),
+            # a deletion logs on INFO (odoo.models.unlink)
+            self.assertLogs("odoo", level="INFO") as logs,
+        ):
+            # _process_end runs with the flag on ir.model.data and the records
+            self.env["ir.model.data"].with_context(
+                **{MODULE_UNINSTALL_FLAG: True}
+            )._process_end_unlink_record(
+                record.with_context(
+                    **{MODULE_UNINSTALL_FLAG: True},
+                    module="openupgrade_framework_test",
+                )
+            )
+        return [
+            line
+            for line in logs.output
+            if line.startswith("WARNING:odoo.addons.openupgrade_framework.")
+        ]
+
+    def _xmlid(self, record):
+        return self.env["ir.model.data"].create(
+            {
+                "module": "openupgrade_framework_test",
+                "name": f"{record._table}_{record.id}",
+                "model": record._name,
+                "res_id": record.id,
+            }
+        )
+
+    def test_05_keep_referenced_obsolete_record(self):
+        """
+        Test that obsolete records that other data still points to are kept without
+        sending the DELETE, also through ON DELETE CASCADE, and that their external
+        ids become noupdate
+        """
+        cr = self.env.cr
+        cr.execute(
+            """
+            CREATE TABLE openupgrade_test_child (
+                id serial PRIMARY KEY,
+                partner_id int REFERENCES res_partner(id) ON DELETE CASCADE,
+                parent_id int REFERENCES openupgrade_test_child(id) ON DELETE RESTRICT
+            );
+            CREATE TABLE openupgrade_test_restrict (
+                id serial PRIMARY KEY,
+                partner_id int REFERENCES res_partner(id) ON DELETE RESTRICT,
+                child_id int REFERENCES openupgrade_test_child(id) ON DELETE RESTRICT
+            )
+            """
+        )
+        partners = self.env["res.partner"].create(
+            [{"name": name} for name in ("Restricted", "Cascaded", "Free")]
+        )
+        restricted, cascaded, free = partners
+        data = self.env["ir.model.data"]
+        for partner in partners:
+            data += self._xmlid(partner)
+        cr.execute(
+            """
+            INSERT INTO openupgrade_test_restrict (partner_id) VALUES (%(restricted)s);
+            INSERT INTO openupgrade_test_child (partner_id) VALUES (%(cascaded)s);
+            INSERT INTO openupgrade_test_restrict (child_id)
+                SELECT id FROM openupgrade_test_child WHERE partner_id = %(cascaded)s;
+            INSERT INTO openupgrade_test_child (partner_id) VALUES (%(free)s);
+            INSERT INTO openupgrade_test_child (partner_id, parent_id)
+                SELECT partner_id, id FROM openupgrade_test_child
+                WHERE partner_id = %(free)s
+            """,
+            {"restricted": restricted.id, "cascaded": cascaded.id, "free": free.id},
+        )
+        warnings = self._unlink_obsolete(restricted)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("it is used by openupgrade_test_restrict.partner_id", warnings[0])
+        warnings = self._unlink_obsolete(cascaded)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn(
+            "it is used by openupgrade_test_restrict.child_id "
+            "(through openupgrade_test_child.partner_id)",
+            warnings[0],
+        )
+        # rows the cascade deletes as well don't keep each other
+        self.assertFalse(self._unlink_obsolete(free))
+        self.assertEqual(partners.exists(), restricted + cascaded)
+        self.assertEqual(data.exists(), data[:2])
+        self.assertTrue(all(data[:2].mapped("noupdate")))
+        cr.execute(
+            "SELECT count(*) FROM openupgrade_test_child WHERE partner_id = %s",
+            (free.id,),
+        )
+        self.assertEqual(cr.fetchone()[0], 0)
+
+    def test_06_unlink_override_and_rollback(self):
+        """
+        Test that references an unlink override clears before the deletion don't
+        keep the record, and that the changes of the override are undone when the
+        record stays
+        """
+        menus = self.env["ir.ui.menu"].create(
+            [{"name": "Obsolete parent"}, {"name": "Kept parent"}]
+        )
+        obsolete, kept = menus
+        obsolete_child, kept_child = self.env["ir.ui.menu"].create(
+            [
+                {"name": "Child", "parent_id": obsolete.id},
+                {"name": "Child", "parent_id": kept.id},
+            ]
+        )
+        data = self._xmlid(obsolete) + self._xmlid(kept)
+        self.env.cr.execute(
+            """
+            CREATE TABLE openupgrade_test_restrict (
+                id serial PRIMARY KEY,
+                menu_id int REFERENCES ir_ui_menu(id) ON DELETE RESTRICT
+            );
+            INSERT INTO openupgrade_test_restrict (menu_id) VALUES (%s)
+            """,
+            (kept.id,),
+        )
+        # ir.ui.menu#unlink detaches the children (parent_id ON DELETE RESTRICT)
+        self.assertFalse(self._unlink_obsolete(obsolete))
+        self.assertFalse(obsolete.exists())
+        self.assertFalse(obsolete_child.parent_id)
+        warnings = self._unlink_obsolete(kept)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("it is used by openupgrade_test_restrict.menu_id", warnings[0])
+        self.env.invalidate_all()
+        self.assertTrue(kept.exists())
+        self.assertEqual(kept_child.parent_id, kept)
+        self.assertEqual(data.exists(), data[1])
+        self.assertTrue(data[1].noupdate)

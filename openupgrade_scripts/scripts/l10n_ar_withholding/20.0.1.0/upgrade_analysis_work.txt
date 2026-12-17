@@ -1,0 +1,33 @@
+---Models in module 'l10n_ar_withholding'---
+obsolete model l10n_ar.payment.register.withholding [transient]
+# NOTHING TO DO: no table data
+
+---Fields in module 'l10n_ar_withholding'---
+l10n_ar_withholding / account.tax              / l10n_ar_tax_type (selection)  : DEL selection_keys: ['earnings', 'earnings_scale', 'iibb_total', 'iibb_untaxed']
+# DONE: pre-migration renames l10n_ar_tax_type to l10n_ar_withholding_tax_type; test
+
+l10n_ar_withholding / account.tax              / l10n_ar_withholding_payment_type (selection): DEL selection_keys: ['customer', 'supplier']
+l10n_ar_withholding / account.tax              / l10n_ar_withholding_sequence_id (many2one): DEL relation: ir.sequence
+# DONE: pre-migration turns the taxes with a payment type into withholding taxes (is_withholding_tax) of sales (customer) or purchases (supplier) with a negative amount, like the v20 templates, and moves the sequence to withholding_sequence_id; test. post-migration creates the withholding lines of posted v19 payments from their withholding journal items (tax, number, base, amount, tax base account; withhold = withhold_pay), the journal items stay; test
+
+l10n_ar_withholding / account.tax              / l10n_ar_withholding_tax_type (selection): NEW selection_keys: ['earnings', 'earnings_scale', 'iibb_total', 'iibb_untaxed']
+# DONE: pre-migration renames l10n_ar_tax_type to l10n_ar_withholding_tax_type; test
+
+l10n_ar_withholding / l10n_ar.earnings.scale.line / excess_amount (float)         : DEL
+l10n_ar_withholding / l10n_ar.earnings.scale.line / fixed_amount (float)          : not stored anymore
+l10n_ar_withholding / l10n_ar.earnings.scale.line / fixed_amount (float)          : now a function
+# NOTHING TO DO: v20 computes the fixed amount from the scale; noupdate_changes.xml only sets this non stored field and is not loaded
+
+l10n_ar_withholding / res.company              / l10n_ar_tax_base_account_id (many2one): DEL relation: account.account
+# DONE: pre-migration copies the account into the generic withholding_tax_base_account_id; test
+
+---XML records in module 'l10n_ar_withholding'---
+ir.access: l10n_ar_withholding.l10n_ar_partner_tax_comp_rule (noupdate switched, previous model was ir.rule)
+DEL ir.model.access: l10n_ar_withholding.access_l10n_ar_payment_register_withholding
+# NOTHING TO DO: base converts access rights and record rules to ir.access
+
+NEW ir.ui.view: l10n_ar_withholding.account_tax_view_search_inherit_l10n_ar_withholding
+DEL ir.ui.view: l10n_ar_withholding.report_payment_receipt_document
+DEL ir.ui.view: l10n_ar_withholding.res_config_settings_view_form
+DEL ir.ui.view: l10n_ar_withholding.view_account_payment_form
+# NOTHING TO DO

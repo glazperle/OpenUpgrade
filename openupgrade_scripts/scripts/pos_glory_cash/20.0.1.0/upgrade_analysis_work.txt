@@ -1,0 +1,8 @@
+---Models in module 'pos_glory_cash'---
+---Fields in module 'pos_glory_cash'---
+pos_glory_cash / pos.payment.method       / glory_use_lna (boolean)       : NEW
+# NOTHING TO DO: new option, v19 had no local network access mode for this machine
+
+# DONE: post-migration, payment methods with the v19 integration 'glory_cash' get the integration 'cash_machine' and the provider 'glory' (the selections are functions, the analysis doesn't show it)
+
+---XML records in module 'pos_glory_cash'---

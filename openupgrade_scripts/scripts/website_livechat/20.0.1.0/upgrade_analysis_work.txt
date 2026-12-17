@@ -1,0 +1,6 @@
+---Models in module 'website_livechat'---
+---Fields in module 'website_livechat'---
+website_livechat / website.visitor          / livechat_operator_id (many2one): DEL relation: res.partner
+# NOTHING TO DO: was computed from the livechat channels of the visitor, nothing is lost. noupdate_changes.xml is not loaded: it only sets the livechat channel of base.default_website, the record whose xmlid base renamed from website.default_website, with the value of v19; loading it would replace the channel the user chose
+
+---XML records in module 'website_livechat'---

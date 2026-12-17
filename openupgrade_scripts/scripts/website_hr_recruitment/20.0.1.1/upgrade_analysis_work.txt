@@ -1,0 +1,37 @@
+---Models in module 'website_hr_recruitment'---
+---Fields in module 'website_hr_recruitment'---
+website_hr_recruitment / hr.job                   / description (False)           : NEW mode: modify, hasdefault: default
+# NOTHING TO DO: default of the field added by the module
+
+website_hr_recruitment / hr.job                   / publish_on (datetime)         : NEW
+# NOTHING TO DO: new scheduling option
+
+website_hr_recruitment / hr.job                   / published_date (date)         : not a function anymore
+website_hr_recruitment / hr.job                   / published_date (date)         : type is now 'datetime' ('date')
+# NOTHING TO DO: no longer computed; the ORM casts the v19 dates to datetimes (midnight), values stay
+
+website_hr_recruitment / hr.job                   / website_rating (html)         : NEW hasdefault: default, translate
+# NOTHING TO DO: new field, the ORM fills the default
+
+---XML records in module 'website_hr_recruitment'---
+ir.access: website_hr_recruitment.hr_department_public (noupdate switched, previous model was ir.rule)
+ir.access: website_hr_recruitment.hr_job_public (noupdate switched, previous model was ir.rule)
+# NOTHING TO DO: handled by base (ir.model.access/ir.rule to ir.access)
+
+NEW ir.filters: website_hr_recruitment.dynamic_snippet_latest_job_positions_filter
+# NOTHING TO DO
+
+DEL ir.model.access: website_hr_recruitment.access_hr_department_public
+DEL ir.model.access: website_hr_recruitment.access_hr_job_public_portal
+DEL ir.model.access: website_hr_recruitment.access_hr_job_public_public
+DEL ir.rule: website_hr_recruitment.hr_job_officer (noupdate)
+DEL ir.rule: website_hr_recruitment.hr_job_portal (noupdate)
+# NOTHING TO DO: handled by base (ir.model.access/ir.rule to ir.access)
+
+NEW ir.ui.view: website_hr_recruitment.default_website_rating
+# NOTHING TO DO: new field, the ORM fills the default
+
+NEW ir.ui.view: website_hr_recruitment.dynamic_filter_template_hr_job_card
+NEW ir.ui.view: website_hr_recruitment.job_card
+NEW website.snippet.filter: website_hr_recruitment.dynamic_filter_latest_job_positions
+# NOTHING TO DO

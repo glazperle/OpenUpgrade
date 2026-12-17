@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <!-- Not generated. Noupdate changes of the method records the post-migration
+       of payment gives this module: the analysis matched their v19 record with
+       another provider module, so they are missing from noupdate_changes.xml.
+       Without provider_id, which the post-migration of payment sets -->
+  <record id="payment_method_ach_direct_debit" model="payment.method">
+    <field name="support_tokenization">True</field>
+  </record>
+  <record id="payment_method_alipay" model="payment.method">
+    <field name="supported_currency_ids" eval="[Command.set([                         ref('base.AUD'),                         ref('base.CAD'),                         ref('base.CNY'),                         ref('base.EUR'),                         ref('base.GBP'),                         ref('base.HKD'),                         ref('base.JPY'),                         ref('base.MYR'),                         ref('base.NZD'),                         ref('base.SGD'),                         ref('base.USD'),                 ])]"/>
+  </record>
+  <record id="payment_method_klarna" model="payment.method">
+    <field name="supported_currency_ids" eval="[Command.set([                         ref('base.AUD'),                         ref('base.EUR'),                         ref('base.CAD'),                         ref('base.CZK'),                         ref('base.DKK'),                         ref('base.NZD'),                         ref('base.NOK'),                         ref('base.PLN'),                         ref('base.RON'),                         ref('base.SEK'),                         ref('base.CHF'),                         ref('base.GBP'),                         ref('base.USD'),                 ])]"/>
+  </record>
+  <record id="payment_method_paypal" model="payment.method">
+    <field name="supported_currency_ids" eval="[Command.set([                         ref('base.AUD'),                         ref('base.CAD'),                         ref('base.CHF'),                         ref('base.CZK'),                         ref('base.DKK'),                         ref('base.EUR'),                         ref('base.GBP'),                         ref('base.HKD'),                         ref('base.NOK'),                         ref('base.NZD'),                         ref('base.PLN'),                         ref('base.SEK'),                         ref('base.SGD'),                         ref('base.USD'),                 ])]"/>
+  </record>
+  <record id="payment_method_sepa_direct_debit" model="payment.method">
+    <field name="supported_country_ids" eval="[Command.set([                         ref('base.at'),                         ref('base.be'),                         ref('base.bg'),                         ref('base.cy'),                         ref('base.cz'),                         ref('base.de'),                         ref('base.dk'),                         ref('base.ee'),                         ref('base.es'),                         ref('base.fi'),                         ref('base.fr'),                         ref('base.gr'),                         ref('base.hr'),                         ref('base.hu'),                         ref('base.ie'),                         ref('base.is'),                         ref('base.it'),                         ref('base.lt'),                         ref('base.lu'),                         ref('base.lv'),                         ref('base.mt'),                         ref('base.nl'),                         ref('base.no'),                         ref('base.pl'),                         ref('base.pt'),                         ref('base.ro'),                         ref('base.se'),                         ref('base.si'),                         ref('base.sk'),                         ref('base.uk'),                 ])]"/>
+  </record>
+  <record id="payment_method_wechat_pay" model="payment.method">
+    <field name="supported_currency_ids" eval="[Command.set([                         ref('base.AUD'),                         ref('base.CAD'),                         ref('base.CHF'),                         ref('base.CNY'),                         ref('base.DKK'),                         ref('base.EUR'),                         ref('base.GBP'),                         ref('base.HKD'),                         ref('base.JPY'),                         ref('base.NOK'),                         ref('base.SEK'),                         ref('base.SGD'),                         ref('base.USD'),                 ])]"/>
+  </record>
+  <record id="payment_method_wero_brand" model="payment.method">
+    <field name="name">Wero</field>
+  </record>
+  <record id="payment_method_zip" model="payment.method">
+    <field name="supported_country_ids" eval="[Command.set([ref('base.au'), ref('base.us')])]"/>
+    <field name="supported_currency_ids" eval="[Command.set([ref('base.AUD'), ref('base.USD')])]"/>
+  </record>
+</odoo>

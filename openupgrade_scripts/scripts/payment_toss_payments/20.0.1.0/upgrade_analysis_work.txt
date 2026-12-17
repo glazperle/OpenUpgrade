@@ -1,0 +1,14 @@
+---Models in module 'payment_toss_payments'---
+---Fields in module 'payment_toss_payments'---
+payment_toss_payments / payment.provider         / code (False)                  : selection_keys added: [qfpay] (most likely nothing to do)
+# NOTHING TO DO
+
+---XML records in module 'payment_toss_payments'---
+NEW payment.method: payment_toss_payments.payment_method_amex (noupdate)
+NEW payment.method: payment_toss_payments.payment_method_bank_transfer (noupdate)
+NEW payment.method: payment_toss_payments.payment_method_card (noupdate)
+NEW payment.method: payment_toss_payments.payment_method_jcb (noupdate)
+NEW payment.method: payment_toss_payments.payment_method_mastercard (noupdate)
+NEW payment.method: payment_toss_payments.payment_method_mobile (noupdate)
+NEW payment.method: payment_toss_payments.payment_method_visa (noupdate)
+# DONE: the post-migration of payment gives this provider a record of every method it served in v19, under these xmlids; post-migration loads noupdate_changes-methods.xml (the changes of the methods the analysis matched with another provider module), the analysis generated no noupdate_changes.xml for this module; methods new to the provider are created inactive by the module data; the end-migration of payment deletes the methods v20 dropped (archives them if a transaction or token refers to them) and aligns the copies of the provider

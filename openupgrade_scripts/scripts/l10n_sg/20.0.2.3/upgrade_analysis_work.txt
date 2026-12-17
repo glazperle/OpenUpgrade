@@ -1,0 +1,29 @@
+---Models in module 'l10n_sg'---
+---Fields in module 'l10n_sg'---
+l10n_sg      / account.tax              / ubl_cii_tax_category_code (False): previously in module l10n_sg_ubl_pint
+# NOTHING TO DO: the Singapore category codes moved from l10n_sg_ubl_pint to l10n_sg, same column and keys
+
+l10n_sg      / res.partner              / l10n_sg_unique_entity_number (char): not stored anymore
+l10n_sg      / res.partner              / l10n_sg_unique_entity_number (char): now a function
+# DONE: pre-migration copies the UEN into additional_identifiers['SG_UEN'], which v20 computes it from; values failing the v20 check stay in the old column and are logged; test
+
+l10n_sg      / res.partner.bank         / proxy_type (False)            : selection_keys added: [atm_card, bank_acc, br_cpf_cnpj, br_random, ewallet_id, merchant_id, merchant_tax_id, payment_service] (most likely nothing to do)
+# NOTHING TO DO: new selection keys
+
+l10n_sg_ubl_pint / account.tax              / ubl_cii_tax_category_code (False): selection_keys added: [BL, EP, IGDS, IM, IM-ESS, IM-N33, IM-RE, ME, N, NR, OP, TX, TX-ESS, TX-LVG, TX-N33, TX-RE, TXCA, TXNA, TXRC-ESS, TXRC-N33, TXRC-RE, TXRC-TS, ZP] (most likely nothing to do)
+# NOTHING TO DO: the Singapore category codes moved from l10n_sg_ubl_pint to l10n_sg, same column and keys
+
+---XML records in module 'l10n_sg'---
+NEW account.account.tag: l10n_sg.account_tag_fc (noupdate)
+NEW account.account.tag: l10n_sg.account_tag_ite (noupdate)
+NEW account.account.tag: l10n_sg.account_tag_jv (noupdate)
+NEW account.account.tag: l10n_sg.account_tag_oci (noupdate)
+# NOTHING TO DO: new account tags (applicability accounts), no v19 tags of these names; linked to accounts when the fiscal localization is reloaded
+
+NEW ir.ui.view: l10n_sg.company_address_list
+NEW ir.ui.view: l10n_sg.report_invoice
+NEW ir.ui.view: l10n_sg.report_invoice_document
+NEW ir.ui.view: l10n_sg.res_config_settings_view_form
+DEL ir.ui.view: l10n_sg.view_company_form_l10n_sg
+DEL ir.ui.view: l10n_sg.view_partner_form_l10n_sg
+# NOTHING TO DO

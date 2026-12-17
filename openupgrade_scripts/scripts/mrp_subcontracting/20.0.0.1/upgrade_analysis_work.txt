@@ -1,0 +1,33 @@
+---Models in module 'mrp_subcontracting'---
+---Fields in module 'mrp_subcontracting'---
+mrp_subcontracting / mrp.production           / subcontracting_has_been_recorded (boolean): DEL
+# NOTHING TO DO: unused in v19 already, the column is kept
+
+---XML records in module 'mrp_subcontracting'---
+DEL ir.model.access: mrp_subcontracting.access_subcontracting_portal_bom
+DEL ir.model.access: mrp_subcontracting.access_subcontracting_portal_bom_line
+DEL ir.model.access: mrp_subcontracting.access_subcontracting_portal_consumption_warning
+DEL ir.model.access: mrp_subcontracting.access_subcontracting_portal_consumption_warning_line
+DEL ir.model.access: mrp_subcontracting.access_subcontracting_portal_location
+DEL ir.model.access: mrp_subcontracting.access_subcontracting_portal_lot
+DEL ir.model.access: mrp_subcontracting.access_subcontracting_portal_picking_type
+DEL ir.model.access: mrp_subcontracting.access_subcontracting_portal_product_template
+DEL ir.model.access: mrp_subcontracting.access_subcontracting_portal_production
+DEL ir.model.access: mrp_subcontracting.access_subcontracting_portal_stock_move
+DEL ir.model.access: mrp_subcontracting.access_subcontracting_portal_stock_move_line
+DEL ir.model.access: mrp_subcontracting.access_subcontracting_portal_stock_picking
+DEL ir.model.access: mrp_subcontracting.access_subcontracting_portal_warehouse
+# NOTHING TO DO: base replaces ir.model.access by ir.access
+
+NEW ir.ui.view: mrp_subcontracting.mo_overview_byproducts
+NEW ir.ui.view: mrp_subcontracting.mo_overview_content
+NEW ir.ui.view: mrp_subcontracting.mo_overview_line
+NEW ir.ui.view: mrp_subcontracting.mo_overview_operations
+NEW ir.ui.view: mrp_subcontracting.report_mrp_bom
+NEW ir.ui.view: mrp_subcontracting.report_mrp_bom_pdf_line
+DEL ir.ui.view: mrp_subcontracting.portal_my_home_productions
+DEL ir.ui.view: mrp_subcontracting.view_move_search
+# NOTHING TO DO
+
+NEW portal.entry: mrp_subcontracting.portal_manufacturing_orders (noupdate)
+# NOTHING TO DO: new noupdate records are created

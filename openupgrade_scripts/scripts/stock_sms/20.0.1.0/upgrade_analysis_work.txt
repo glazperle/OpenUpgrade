@@ -1,0 +1,8 @@
+---Models in module 'stock_sms'---
+---Fields in module 'stock_sms'---
+---XML records in module 'stock_sms'---
+ir.access: stock_sms.ir_rule_sms_template_stock_manager (noupdate switched, previous model was ir.rule)
+# NOTHING TO DO: base converts ir.rule and ir.model.access to ir.access
+
+# DONE: post-migration loads noupdate_changes.xml (the delivery SMS template gets the text
+# for orders collected in store) and deletes the translations of the changed body

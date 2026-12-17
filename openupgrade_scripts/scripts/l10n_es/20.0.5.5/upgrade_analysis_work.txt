@@ -1,0 +1,44 @@
+---Models in module 'l10n_es'---
+---Fields in module 'l10n_es'---
+l10n_es      / account.move             / l10n_es_invoice_type (selection): NEW selection_keys: function, hasdefault: compute
+l10n_es      / account.move             / l10n_es_is_simplified (boolean): DEL
+# DONE: post-migration: v20 computes the invoice type when the column is created; simplified invoices of v19 become F2/R5, posted and cancelled customer documents not simplified in v19 that the compute made F2/R5 stay F1/R4; test
+
+l10n_es      / account.move             / l10n_es_original_invoice_credited (char): NEW stored: False
+# NOTHING TO DO: not stored
+
+l10n_es      / account.move             / l10n_es_regime_code (selection): NEW selection_keys: function, hasdefault: compute
+l10n_es      / account.move             / l10n_es_regime_code_additional (selection): NEW selection_keys: function, hasdefault: compute
+# NOTHING TO DO: computed when the column is created (company regime filled in pre-migration); l10n_es_edi_verifactu sets the v19 regime keys
+
+l10n_es      / account.tax              / l10n_es_applicability (selection): previously in module l10n_es_edi_verifactu
+# DONE: pre-migration moves the field from l10n_es_edi_verifactu and, where empty (databases without Veri*Factu), fills it from the v20 tax templates before the regime codes of the entries are computed; test
+
+l10n_es      / account.tax              / l10n_es_regime_code (selection): NEW selection_keys: function, hasdefault: compute
+# DONE: its compute only clears invalid codes; pre-migration adds the column and fills it from the v20 tax templates; test
+
+l10n_es      / res.company              / l10n_es_special_vat_regime (selection): NEW selection_keys: ['cash_basis', 'equivalence_surcharge', 'reagyp', 'simplified']
+# DONE: pre-migration fills it from l10n_es_edi_verifactu_special_vat_regime (recargo -> equivalence_surcharge); test
+
+---XML records in module 'l10n_es'---
+NEW account.account.tag: l10n_es.account_tag_mod349_A
+NEW account.account.tag: l10n_es.account_tag_mod349_C
+NEW account.account.tag: l10n_es.account_tag_mod349_D
+NEW account.account.tag: l10n_es.account_tag_mod349_E
+NEW account.account.tag: l10n_es.account_tag_mod349_H
+NEW account.account.tag: l10n_es.account_tag_mod349_I
+NEW account.account.tag: l10n_es.account_tag_mod349_M
+NEW account.account.tag: l10n_es.account_tag_mod349_R
+NEW account.account.tag: l10n_es.account_tag_mod349_S
+NEW account.account.tag: l10n_es.account_tag_mod349_T
+# NOTHING TO DO: Odoo's own migration 5.5 (end-mod349-tags) puts them on the taxes. It skips the companies of the dropped Canary charts (parked until the end-migration), whose v19 charts have none of the 26 taxes that carry mod349 tags (intra-community IVA); the Canary Islands are outside the EU VAT area
+
+DEL ir.ui.view: l10n_es.report_invoice_document
+# NOTHING TO DO
+
+DEL product.product: l10n_es.product_dua_valuation_10
+DEL product.product: l10n_es.product_dua_valuation_21
+DEL product.product: l10n_es.product_dua_valuation_4
+# DONE: post-migration deletes the DUA valuation products that no journal item uses, keeps the used ones (noupdate) and logs them; test
+
+# Not in the analysis: v20 dropped the Canary charts (es_canary_assoc, es_canary_full, es_canary_pymes). DONE: pre-migration parks the companies on them (no chart until the end), end-migration gives them the chart of the same kind (es_assec, es_full, es_pymes), after Odoo's migration 5.5 of l10n_es has run

@@ -1,0 +1,13 @@
+---Models in module 'crm_livechat'---
+---Fields in module 'crm_livechat'---
+crm_livechat / chatbot.script.step      / step_type (False)             : selection_keys removed: [create_lead_and_forward]
+# DONE: pre-migration: 'Create Lead & Forward' steps become 'Create Lead' followed by a new 'Forward to Operator' step with the same conditions and expertise; the steps of these scripts are numbered again in their order. Sessions at the old step (forwarded) are set to the forward step. v19 forwarded to available salespersons of the sales team, v20 forwards to the operators of the live chat channel
+# The message stays on the lead step: v19 posted it only when an operator was found, v20 would show an empty lead step as a removed message
+
+---XML records in module 'crm_livechat'---
+ir.access: crm_livechat.ir_rule_discuss_channel_crm_lead (noupdate switched, previous model was ir.rule)
+ir.access: crm_livechat.ir_rule_discuss_channel_member_crm_lead (noupdate switched, previous model was ir.rule)
+# NOTHING TO DO: handled by base (ir.model.access/ir.rule to ir.access)
+
+DEL utm.source: crm_livechat.utm_source_livechat [renamed to utm module] (noupdate)
+# NOTHING TO DO: renamed in the pre-migration of utm

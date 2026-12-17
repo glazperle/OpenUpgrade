@@ -1,0 +1,9 @@
+---Models in module 'project_sale_expense'---
+---Fields in module 'project_sale_expense'---
+project_sale_expense / account.analytic.line    / category (False)              : NEW selection_keys: ['expense', 'invoice', 'manufacturing_order', 'other', 'picking_entry', 'vendor_bill'], mode: modify
+# DONE: post-migration: analytic lines of expenses get the category v20 gives them (expense
+# instead of vendor_bill or other); their billable type and report category, and those of the
+# lines of expense order lines, are computed (Expenses (Costs) and Expenses (Revenue) in the
+# project profitability)
+
+---XML records in module 'project_sale_expense'---

@@ -1,0 +1,9 @@
+---Models in module 'l10n_si'---
+---Fields in module 'l10n_si'---
+---XML records in module 'l10n_si'---
+DEL account.account.tag: l10n_si.account_account_tag_l10n_si_rp_A3
+DEL account.account.tag: l10n_si.account_account_tag_l10n_si_rp_A4
+DEL account.account.tag: l10n_si.account_account_tag_l10n_si_rp_A5
+DEL account.account.tag: l10n_si.account_account_tag_l10n_si_rp_A6
+DEL account.account.tag: l10n_si.account_account_tag_l10n_si_rp_A7
+# DONE: tax tags of the intra-community taxes that v20 drops from data and templates. post-migration takes them off the taxes (as in a v20 chart), so Odoo can delete them; a tag on journal items or accounts is archived and its xmlid set noupdate instead (the foreign key forbids the delete); test
