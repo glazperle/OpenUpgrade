@@ -406,4 +406,4 @@ DEL ir.ui.view: hr_work_entry_holidays.work_entry_type_leave_form_inherit
 NEW mail.template: hr_holidays.mail_template_allocation_confirmed (noupdate)
 NEW mail.template: hr_holidays.new_timeoff_request_template (noupdate)
 NEW res.groups: hr_holidays.group_hr_holidays_employee
-# NOTHING TO DO: new data
+# DONE: post-migration: the existing internal users get the group (v20 gives its permissions to it, new users only)

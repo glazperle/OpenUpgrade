@@ -226,3 +226,24 @@ class TestHrHolidaysMigration(TransactionCase):
         # its company's country
         level = allocation.accrual_plan_id.level_ids
         self.assertEqual(level.max_carriedover_duration, 5)
+
+    def test_res_groups_employee(self):
+        """
+        Test that the internal users can use time off: v20 gives its permissions to a
+        group that only new users get. The portal users don't
+        """
+        group = self.env.ref("hr_holidays.group_hr_holidays_employee")
+        internal = self.env["res.users"].search(
+            [("login", "=", "ou20_hr_holidays_internal")]
+        )
+        portal = self.env["res.users"].search(
+            [("login", "=", "ou20_hr_holidays_portal")]
+        )
+        self.assertEqual(len(internal), 1)
+        self.assertIn(group, internal.group_ids)
+        self.assertNotIn(group, portal.group_ids)
+        self.assertFalse(
+            self.env["res.users"].search(
+                [("share", "=", False), ("group_ids", "not in", group.ids)]
+            )
+        )
