@@ -910,14 +910,16 @@ def report_overtime_left(env):
                     WHERE ol.manual_duration < 0
                 ), 0),
                 COALESCE(SUM(ol.manual_duration) FILTER (
-                    WHERE ol.manual_duration > 0 AND NOT EXISTS (
-                        SELECT 1 FROM hr_attendance ha WHERE ha.{} = ol.id
-                    )
+                    WHERE ol.manual_duration > 0 AND converted.line_id IS NULL
                 ), 0)
             FROM hr_attendance_overtime_line ol
+            LEFT JOIN (
+                SELECT DISTINCT {col} AS line_id
+                FROM hr_attendance WHERE {col} IS NOT NULL
+            ) converted ON converted.line_id = ol.id
             WHERE ol.status = 'approved'
             """
-        ).format(sql.Identifier(LINE_COLUMN))
+        ).format(col=sql.Identifier(LINE_COLUMN))
     )
     undertime, left = env.cr.fetchone()
     if undertime:
