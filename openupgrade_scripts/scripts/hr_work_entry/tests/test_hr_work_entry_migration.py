@@ -105,3 +105,26 @@ class TestHrWorkEntryMigration(TransactionCase):
             (work_entry_type.id,),
         )
         self.assertNotIn("OU20 translation", self.env.cr.fetchone()[0] or "")
+
+    def test_legacy_work_entries(self):
+        """
+        Test that the work entries of v19 are kept, but their foreign keys are gone
+        so that they don't prevent deleting the employee
+        """
+        employee = self.env["hr.employee"].search(
+            [("name", "=", "OU20 work entry employee")]
+        )
+        self.assertEqual(len(employee), 1)
+        self.env.cr.execute(
+            "SELECT count(*) FROM hr_work_entry WHERE employee_id = %s", (employee.id,)
+        )
+        self.assertEqual(self.env.cr.fetchone()[0], 1)
+        self.env.cr.execute(
+            """
+            SELECT count(*) FROM pg_constraint
+            WHERE conrelid = 'hr_work_entry'::regclass AND contype = 'f'
+            """
+        )
+        self.assertEqual(self.env.cr.fetchone()[0], 0)
+        employee.unlink()
+        self.env.flush_all()

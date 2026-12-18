@@ -21,4 +21,14 @@ if renamed_type:
         """,
         (renamed_type.id,),
     )
+# an employee with a work entry: the work entries are not stored anymore, but they
+# must not prevent deleting the employee
+employee = env["hr.employee"].create({"name": "OU20 work entry employee"})
+env["hr.work.entry"].create(
+    {
+        "employee_id": employee.id,
+        "date": "2031-03-03",
+        "work_entry_type_id": env.ref("hr_work_entry.work_entry_type_attendance").id,
+    }
+)
 env.cr.commit()

@@ -283,3 +283,6 @@ def migrate(env, version):
     update_renamed_records(env)
     update_changed_codes(env)
     adopt_types_with_same_code(env, "hr_work_entry", "data/hr_work_entry_type_data.xml")
+    # hr.work.entry is gone in v20, the table is kept: its foreign keys (restrict on
+    # the employee, the version and the company) would prevent deleting them
+    openupgrade.remove_tables_fks(env.cr, ["hr_work_entry"])
