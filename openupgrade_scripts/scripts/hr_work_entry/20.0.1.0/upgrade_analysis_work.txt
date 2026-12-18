@@ -1,6 +1,6 @@
 ---Models in module 'hr_work_entry'---
 obsolete model hr.work.entry
-# NOTHING TO DO: work entries are gone in v20, the table is kept
+# DONE: pre-migration: work entries are gone in v20, the table is kept without its foreign keys
 
 obsolete model hr.work.entry.regeneration.wizard [transient]
 new model hr.export.work.entries [transient]
