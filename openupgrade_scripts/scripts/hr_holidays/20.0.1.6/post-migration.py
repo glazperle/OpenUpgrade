@@ -135,6 +135,25 @@ _renamed_work_entry_types = [
 ]
 
 
+def add_users_to_employee_group(env):
+    """
+    The permissions of the employees on time off are given to a new group in v20,
+    which only the new users get: it was base.group_user in v19, give it to the
+    existing internal users
+    """
+    openupgrade.logged_query(
+        env.cr,
+        """
+        INSERT INTO res_groups_users_rel (gid, uid)
+        SELECT imd.res_id, users.id
+        FROM res_users users, ir_model_data imd
+        WHERE NOT users.share AND imd.module = 'hr_holidays'
+            AND imd.name = 'group_hr_holidays_employee' AND imd.model = 'res.groups'
+        ON CONFLICT DO NOTHING
+        """,
+    )
+
+
 @openupgrade.migrate()
 def migrate(env, version):
     # the file sets up time types of hr_work_entry's data; a type that a database
@@ -145,6 +164,7 @@ def migrate(env, version):
     openupgrade.delete_record_translations(
         env.cr, "hr_work_entry", _renamed_work_entry_types, ["name"]
     )
+    add_users_to_employee_group(env)
     data_writes(env)
     env.flush_all()
     leave_type_values(env)

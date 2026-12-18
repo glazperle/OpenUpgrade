@@ -944,6 +944,37 @@ def adopt_types_with_same_code(env):
             )
 
 
+def fill_resource_leaves(env):
+    """
+    The leaves of the resource calendar of the requests have the time type of the
+    request in v20. In v19 it was the type linked to the leave type, which is not
+    the type the leave type merged into (or none, without hr_work_entry_holidays).
+    This is done after the requests moved to the types of the countries
+    """
+    openupgrade.add_columns(
+        env,
+        [
+            (
+                "resource.calendar.leaves",
+                "work_entry_type_id",
+                "many2one",
+                None,
+                "resource_calendar_leaves",
+            )
+        ],
+    )
+    openupgrade.logged_query(
+        env.cr,
+        """
+        UPDATE resource_calendar_leaves leaves
+        SET work_entry_type_id=leave.work_entry_type_id
+        FROM hr_leave leave
+        WHERE leaves.holiday_id=leave.id AND leave.work_entry_type_id IS NOT NULL
+            AND leaves.work_entry_type_id IS DISTINCT FROM leave.work_entry_type_id
+        """,
+    )
+
+
 @openupgrade.migrate()
 def migrate(env, version):
     openupgrade.rename_fields(env, _field_renames)
@@ -957,3 +988,4 @@ def migrate(env, version):
     fill_accrual_dates(env)
     accrual_plan_types(env)
     country_copies(env)
+    fill_resource_leaves(env)

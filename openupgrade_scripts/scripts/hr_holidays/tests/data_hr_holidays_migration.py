@@ -1,5 +1,7 @@
 from datetime import date
 
+from odoo import Command
+
 env = locals().get("env")
 leave_type = env["hr.leave.type"]
 custom = leave_type.create(
@@ -175,4 +177,37 @@ env.cr.execute(
     """,
     (allocation.id,),
 )
+# internal and portal users: v20 gives the time off permissions to a new group
+env["res.users"].create(
+    [
+        {
+            "name": name,
+            "login": login,
+            "email": f"{login}@example.com",
+            "group_ids": [Command.set([env.ref(group).id])],
+        }
+        for name, login, group in (
+            ("OU20 internal user", "ou20_hr_holidays_internal", "base.group_user"),
+            ("OU20 portal user", "ou20_hr_holidays_portal", "base.group_portal"),
+        )
+    ]
+)
+# an approved time off, which has a leave in the resource calendar
+approved_type = leave_type.create(
+    {
+        "name": "OU20 approved",
+        "requires_allocation": False,
+        "leave_validation_type": "no_validation",
+    }
+)
+env["hr.leave"].create(
+    {
+        "employee_id": employee.id,
+        "holiday_status_id": approved_type.id,
+        "request_date_from": date(2031, 5, 12),
+        "request_date_to": date(2031, 5, 13),
+        "notes": "OU20 calendar",
+    }
+)
+env.flush_all()
 env.cr.commit()
