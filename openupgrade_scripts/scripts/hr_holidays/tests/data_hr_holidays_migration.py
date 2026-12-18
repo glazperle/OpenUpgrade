@@ -192,5 +192,22 @@ env["res.users"].create(
         )
     ]
 )
+# an approved time off, which has a leave in the resource calendar
+approved_type = leave_type.create(
+    {
+        "name": "OU20 approved",
+        "requires_allocation": False,
+        "leave_validation_type": "no_validation",
+    }
+)
+env["hr.leave"].create(
+    {
+        "employee_id": employee.id,
+        "holiday_status_id": approved_type.id,
+        "request_date_from": date(2031, 5, 12),
+        "request_date_to": date(2031, 5, 13),
+        "notes": "OU20 calendar",
+    }
+)
 env.flush_all()
 env.cr.commit()

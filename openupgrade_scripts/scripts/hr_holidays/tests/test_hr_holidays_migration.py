@@ -247,3 +247,24 @@ class TestHrHolidaysMigration(TransactionCase):
                 [("share", "=", False), ("group_ids", "not in", group.ids)]
             )
         )
+
+    def test_resource_leaves(self):
+        """
+        Test that the leaves of the resource calendar have the time type of their
+        time off request, which the leave types merged into
+        """
+        leave = self._leave("OU20 calendar")
+        self.assertEqual(leave.state, "validate")
+        resource_leaves = self.env["resource.calendar.leaves"].search(
+            [("holiday_id", "=", leave.id)]
+        )
+        self.assertTrue(resource_leaves)
+        self.assertTrue(leave.work_entry_type_id)
+        self.assertEqual(resource_leaves.work_entry_type_id, leave.work_entry_type_id)
+        for resource_leave in self.env["resource.calendar.leaves"].search(
+            [("holiday_id", "!=", False)]
+        ):
+            self.assertEqual(
+                resource_leave.work_entry_type_id,
+                resource_leave.holiday_id.work_entry_type_id,
+            )
