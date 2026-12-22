@@ -1,4 +1,4 @@
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.openupgrade_framework import openupgrade_test
 
@@ -134,3 +134,25 @@ class TestMailMigration(TransactionCase):
         self.assertNotIn(self.env.ref("base.group_user"), menu.group_ids)
         self.assertIn(self.env.ref("base.group_user_regular"), menu.group_ids)
         self.assertIn(self.env.ref("base.group_erp_manager"), menu.group_ids)
+
+
+@openupgrade_test
+@tagged("-at_install", "post_install")
+class TestMailEndMigration(TransactionCase):
+    """The end-migration runs after all modules are loaded"""
+
+    def test_template_code(self):
+        """
+        Test that renamed fields and removed methods are replaced in templates
+        written by a person, and that they still render
+        """
+        template = self.env["mail.template"].search(
+            [("name", "=", "OU20 bank template")]
+        )
+        partner = self.env["res.partner"].search([("name", "=", "OU20 bank partner")])
+        subject = template._render_field("subject", partner.ids)[partner.id]
+        self.assertEqual(subject, "OU20 0001")
+        body = str(template._render_field("body_html", partner.ids)[partner.id])
+        self.assertIn("acc_number and get_param stay in texts", body)
+        self.assertIn(">OU20 0001<", body)
+        self.assertIn(">7<", body)
