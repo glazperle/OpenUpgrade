@@ -15,4 +15,5 @@ NEW account.report.expression: l10n_de.tax_report_de_tag_94_label
 NEW account.report.expression: l10n_de.tax_report_de_tag_95_label
 NEW account.report.expression: l10n_de.tax_report_de_tag_96_label
 NEW account.report.expression: l10n_de.tax_report_de_tag_98_label
-# NOTHING TO DO: new label cells of the tax report, loaded with the module data (not noupdate)
+# DONE: post-migration: identifier DE_HRB of German companies from company_registry
+
