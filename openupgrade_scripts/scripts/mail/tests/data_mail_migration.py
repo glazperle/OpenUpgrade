@@ -76,4 +76,25 @@ env.cr.execute("DELETE FROM res_partner WHERE id=%s", (gone.id,))
 env.ref("mail.menu_root_discuss").group_ids = [
     (4, env.ref("base.group_erp_manager").id)
 ]
+# a template written by a person, with code v20 does not know any more
+env["mail.template"].create(
+    {
+        "name": "OU20 bank template",
+        "model_id": env["ir.model"]._get_id("res.partner"),
+        "subject": "{{ object.bank_ids[:1].acc_number }}",
+        "body_html": """
+            <p>acc_number and get_param stay in texts</p>
+            <p t-out="object.bank_ids[:1].acc_number"/>
+            <t t-set="params" t-value="object.env['ir.config_parameter'].sudo()"/>
+            <p t-out="params.get_param('ou20.none', 7)"/>
+        """,
+    }
+)
+env["res.partner"].create(
+    {
+        "name": "OU20 bank partner",
+        "bank_ids": [Command.create({"acc_number": "OU20 0001"})],
+    }
+)
+
 env.cr.commit()
