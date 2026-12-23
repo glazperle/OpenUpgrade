@@ -64,10 +64,34 @@ def project_collaborator_access_mode(env):
     )
 
 
+def burndown_report_filters(env):
+    """
+    project.task.burndown.chart.report#is_closed ('open' or 'closed') is the boolean
+    is_open in v20: change the saved filters
+    """
+    model = "project.task.burndown.chart.report"
+    for old_value, new_value in (("open", "True"), ("closed", "False")):
+        openupgrade.logged_query(
+            env.cr,
+            """
+            UPDATE ir_filters
+            SET domain=regexp_replace(domain, %(pattern)s, %(replacement)s, 'g')
+            WHERE model_id=%(model)s AND domain ~ %(pattern)s
+            """,
+            {
+                "model": model,
+                "pattern": rf"""(['"]is_closed['"]\s*,[^])]*)(['"]){old_value}\2""",
+                "replacement": rf"\1{new_value}",
+            },
+        )
+    openupgrade.rename_field_references(env, [(model, "is_closed", "is_open")])
+
+
 @openupgrade.migrate()
 def migrate(env, version):
     openupgrade.add_columns(env, _added_columns)
     project_collaborator_access_mode(env)
+    burndown_report_filters(env)
     fill_duration_tracking(env, "project.task", "project_task")
     fill_duration_tracking(env, "project.project", "project_project")
     # new field, the default would be the migration date (rotting starts then)
