@@ -1,6 +1,17 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
+import operator
+import re
+
 from openupgradelib import openupgrade
+
+_rating_operators = {
+    "=": operator.eq,
+    "<": operator.lt,
+    "<=": operator.le,
+    ">": operator.gt,
+    ">=": operator.ge,
+}
 
 
 def im_livechat_channel_member_history_operator(env):
@@ -158,9 +169,67 @@ def discuss_channel_livechat_status(env):
     )
 
 
+def report_channel_filters(env):
+    """
+    im_livechat.report.channel#rating is a selection ('1', '3' or '5') instead of a
+    number in v20, rating_text ('Unhappy', 'Neutral' or 'Happy') is gone and the
+    average is measured by rating_percentage: change the saved filters
+    """
+    model = "im_livechat.report.channel"
+
+    def new_leaf(match):
+        quote, sign, value = match[1], match[3], float(match[4])
+        if sign == "!=":
+            values = [str(rating) for rating in (1, 3, 5) if rating == value]
+        else:
+            values = [
+                str(rating)
+                for rating in (1, 3, 5)
+                if _rating_operators[sign](rating, value)
+            ]
+        new_sign = "not in" if sign == "!=" else "in"
+        return f"{quote}rating{quote}, {quote}{new_sign}{quote}, {values}"
+
+    pattern = re.compile(
+        r"""(['"])rating\1\s*,\s*(['"])(=|!=|<=|>=|<|>)\2\s*,\s*(\d+(?:\.\d+)?)"""
+    )
+    env.cr.execute("SELECT id, domain FROM ir_filters WHERE model_id=%s", (model,))
+    for filter_id, domain in env.cr.fetchall():
+        new_domain = pattern.sub(new_leaf, domain or "")
+        for old_value, new_value in (("Unhappy", 1), ("Neutral", 3), ("Happy", 5)):
+            new_domain = re.sub(
+                rf"""(['"]rating_text['"]\s*,[^\])]*)(['"]){old_value}\2""",
+                rf"\g<1>\g<2>{new_value}\g<2>",
+                new_domain,
+            )
+        if new_domain != (domain or ""):
+            openupgrade.logged_query(
+                env.cr,
+                "UPDATE ir_filters SET domain=%s WHERE id=%s",
+                (new_domain, filter_id),
+            )
+    for pattern in (
+        r"""(['"]graph_measure['"]\s*:\s*['"])rating(['"])""",
+        r"""(['"]pivot_measures['"]\s*:\s*\[[^]]*['"])rating(['"])""",
+    ):
+        openupgrade.logged_query(
+            env.cr,
+            """
+            UPDATE ir_filters
+            SET context=regexp_replace(
+                context, %(pattern)s, '\\1rating_percentage\\2'
+            )
+            WHERE model_id=%(model)s AND context ~ %(pattern)s
+            """,
+            {"model": model, "pattern": pattern},
+        )
+    openupgrade.rename_field_references(env, [(model, "rating_text", "rating")])
+
+
 @openupgrade.migrate()
 def migrate(env, version):
     im_livechat_channel_member_history_operator(env)
     im_livechat_channel_member_history_bot(env)
     discuss_channel_livechat_rating(env)
     discuss_channel_livechat_status(env)
+    report_channel_filters(env)

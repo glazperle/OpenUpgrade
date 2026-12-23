@@ -62,3 +62,28 @@ class TestImLivechatMigration(TransactionCase):
         """The default channel with its v19 name is called 'Support' now"""
         channel = self.env.ref("im_livechat.im_livechat_channel_data")
         self.assertEqual(channel.name, "Support")
+
+    def test_report_filters(self):
+        """Saved filters of the report use the rating as selection"""
+        filters = self.env["ir.filters"].search(
+            [("name", "like", "OU20 livechat")], order="name"
+        )
+        self.assertEqual(
+            filters.mapped("domain"),
+            [
+                "[('rating', '=', '5')]",
+                "['|', ('rating', 'in', ['3', '5']), ('rating', 'not in', ['5'])]",
+            ],
+        )
+        self.assertEqual(
+            filters.mapped("context"),
+            [
+                "{'group_by': ['rating']}",
+                (
+                    "{'pivot_measures': ['__count', 'rating_percentage'], "
+                    "'graph_measure': 'rating_percentage'}"
+                ),
+            ],
+        )
+        for saved in filters:
+            self.env[saved.model_id].search_count(saved._get_eval_domain())
