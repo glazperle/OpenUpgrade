@@ -136,3 +136,49 @@ class TestWebsiteSaleMigration(TransactionCase):
         if availability_id:
             self.assertEqual(availability.id, availability_id)
         self.assertEqual(availability.code, "model._send_availability_email()")
+
+
+@openupgrade_test
+class TestWebsiteSaleMigrationCart(TransactionCase):
+    """The state after the end-migration of website (post_install)"""
+
+    test_tags = {"openupgrade", "post_install"}
+
+    def test_suggested_products_list(self):
+        """
+        Test that the suggested products of the cart are a template of their
+        own, on the websites too, and stay hidden where v19 hid them
+        """
+        View = self.env["ir.ui.view"].with_context(active_test=False)
+        hidden_id, customized_id, cart_id = (
+            int(x)
+            for x in self.env["ir.config_parameter"]
+            .get_str("openupgrade_test_website_sale.cart_websites")
+            .split(",")
+        )
+        generic = self.env.ref("website_sale.suggested_products_list")
+        copies = View.search(
+            [("key", "=", generic.key), ("website_id", "!=", False)]
+        ).grouped(lambda view: view.website_id.id)
+        self.assertNotIn(cart_id, copies)
+        for view in generic | copies[hidden_id] | copies[customized_id]:
+            self.assertFalse(view.inherit_id)
+            self.assertEqual(view.mode, "primary")
+            self.assertTrue(view.active)
+        self.assertIn('id="suggested_products"', generic.arch)
+        self.assertNotIn("xpath", generic.arch)
+        self.assertNotIn('id="suggested_products"', copies[hidden_id].arch)
+        self.assertEqual(copies[customized_id].arch, generic.arch)
+        # the customized cart keeps its v19 content and extension
+        cart = View.search(
+            [("key", "=", "website_sale.cart_lines"), ("website_id", "=", cart_id)]
+        )
+        self.assertIn("data-ou20", cart.arch)
+        extension = View.search([("inherit_id", "=", cart.id)]).filtered(
+            lambda view: (
+                view.key == "website_sale.openupgrade_legacy_suggested_products_list"
+            )
+        )
+        self.assertEqual(extension.mode, "extension")
+        self.assertIn("xpath", extension.arch)
+        self.env.ref("website_sale.cart_lines")._check_xml()
