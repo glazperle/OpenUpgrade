@@ -118,4 +118,18 @@ if not Line.search([("name", "=like", "OU20 timesheet %")]):
         " SET timesheet_invoice_type = NULL, so_line = %s WHERE id = %s",
         (order.order_line.id, by_name["OU20 timesheet on order line"]),
     )
+env["ir.filters"].create(
+    [
+        {
+            "name": f"OU20 {model}",
+            "model_id": model,
+            "user_ids": False,
+            "domain": "['|', ('timesheet_invoice_type', 'in', "
+            "['billable_time', 'non_billable']), "
+            "('timesheet_invoice_id', '=', False)]",
+            "context": "{'group_by': ['timesheet_invoice_type']}",
+        }
+        for model in ("account.analytic.line", "timesheets.analysis.report")
+    ]
+)
 env.cr.commit()
