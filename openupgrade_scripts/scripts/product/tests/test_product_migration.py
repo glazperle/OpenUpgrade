@@ -70,3 +70,37 @@ class TestProductMigration(TransactionCase):
         rule = pricelist.item_ids.filtered(lambda r: r.compute_price == "discount")
         self.assertEqual(rule.price_discount, 10)
         self.assertTrue(rule.is_plain_discount)
+
+    def test_fixed_prices(self):
+        """
+        Fixed prices don't get the extra prices of attribute values, as in v19, and
+        only the rules for products with extra prices change
+        """
+        pricelist = self.env["product.pricelist"].search(
+            [("name", "=", "OU20 fixed pricelist")]
+        )
+        fixed = self._template("OU20 fixed").product_variant_ids
+        engraved = self._template("OU20 engraved").product_variant_ids
+        in_category = self._template("OU20 in category").product_variant_ids
+        plain = self._template("OU20 priced 0").product_variant_ids
+        self.assertEqual(sorted(fixed.mapped("price_extra")), [0, 7])
+        special = pricelist.item_ids.product_id & fixed
+        prices = {
+            special: (60, 60),
+            fixed - special: (80, 70),
+            engraved.with_context(no_variant_attributes_price_extra=7): (50, 50),
+            in_category[0]: (40, 40),
+            in_category[1]: (40, 40),
+            plain: (30, 30),
+        }
+        for product, expected in prices.items():
+            self.assertEqual(
+                tuple(
+                    pricelist._get_product_price(product, quantity)
+                    for quantity in (1, 10)
+                ),
+                expected,
+                product.display_name,
+            )
+        kept = pricelist.item_ids.filtered(lambda r: r.compute_price == "fixed")
+        self.assertEqual(sorted(kept.mapped("fixed_price")), [30, 60])

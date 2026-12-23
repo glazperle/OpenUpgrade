@@ -41,6 +41,7 @@ product      / product.pricelist.item   / compute_price (selection)     : select
 # formula -> markup. Both compute the price from price_discount as v19 formula did.
 # formula is not mapped to discount: v20 shows a plain discount rule as a discount on
 # sale order lines, v19 only did so for percentage rules
+# fixed: v20 adds the extra prices of attribute values to it, v19 didn't. Rules that apply to a product with extra prices become a surcharge of -100% with the price as extra fee, which gives the v19 price
 
 product      / product.pricelist.item   / display_applied_on (selection): DEL required, selection_keys: ['1_product', '2_product_category']
 # NOTHING TO DO: was only for the form
