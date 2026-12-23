@@ -49,4 +49,11 @@ env["hr.leave"].create(
         },
     ]
 )
+env["ir.exports"].create(
+    {
+        "name": "OU20 attendance report export",
+        "resource": "hr.leave.attendance.report",
+        "export_fields": [(0, 0, {"name": "leave_type_names"})],
+    }
+)
 env.cr.commit()
