@@ -159,6 +159,27 @@ if not ICP.get_param(DOCUMENTS_KEY):
         ]
     )
     ICP.set_param(DOCUMENTS_KEY, ",".join(str(i) for i in documents.ids))
+CART_KEY = "openupgrade_test_website_sale.cart_websites"
+if not ICP.get_param(CART_KEY):
+    # websites which hide the suggested products of the cart, customize them,
+    # and customize the cart itself
+    hidden, customized, cart = env["website"].create(
+        [
+            {"name": "OU20 cart suggestions hidden"},
+            {"name": "OU20 cart suggestions customized"},
+            {"name": "OU20 cart customized"},
+        ]
+    )
+    suggested = env.ref("website_sale.suggested_products_list")
+    suggested.with_context(website_id=hidden.id).active = False
+    suggested.with_context(website_id=customized.id).arch = suggested.arch.replace(
+        "Suggested accessories", "OU20 accessories"
+    )
+    cart_lines = env.ref("website_sale.cart_lines")
+    cart_lines.with_context(website_id=cart.id).arch = cart_lines.arch.replace(
+        'id="cart_products"', 'id="cart_products" data-ou20="1"'
+    )
+    ICP.set_param(CART_KEY, f"{hidden.id},{customized.id},{cart.id}")
 # a translation of the cart recovery email, whose text v20 changes
 env.cr.execute(
     """
