@@ -208,4 +208,10 @@
   <record id="product.pa_size" model="product.attribute" forcecreate="0">
     <field name="external_identifier">size</field>
   </record>
+  <record id="product.product_pricelist_comp_rule" model="ir.access">
+    <field name="active" eval="False"/>
+  </record>
+  <record id="product.product_pricelist_item_comp_rule" model="ir.access">
+    <field name="active" eval="False"/>
+  </record>
 </odoo>
