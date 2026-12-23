@@ -46,4 +46,16 @@ env["mailing.mailing"].create(
         "mailing_model_id": env.ref("base.model_res_partner").id,
     }
 )
+env.flush_all()
+# a 1x1 png as v19 stores it (the preview is not rendered without wkhtmltoimage)
+env.cr.execute(
+    "UPDATE card_campaign SET image_preview=%s WHERE id=%s",
+    (
+        (
+            b"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwAB"
+            b"BAEAwS2OUAAAAABJRU5ErkJggg=="
+        ),
+        campaigns[0].id,
+    ),
+)
 env.cr.commit()
