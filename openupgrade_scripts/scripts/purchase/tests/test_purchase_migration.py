@@ -92,3 +92,12 @@ class TestPurchaseMigration(TransactionCase):
             (template.id,),
         )
         self.assertNotIn("OU20 translation", self.env.cr.fetchone()[0] or "")
+
+    def test_report_filter(self):
+        """A saved filter of the report uses the new name of the unit"""
+        saved = self.env["ir.filters"].search([("name", "=", "OU20 purchase report")])
+        dozen = self.env.ref("uom.product_uom_dozen")
+        self.assertEqual(saved.domain, f"[('uom_id', '=', {dozen.id})]")
+        self.assertEqual(
+            saved.context, "{'group_by': ['uom_id'], 'pivot_measures': ['__count']}"
+        )

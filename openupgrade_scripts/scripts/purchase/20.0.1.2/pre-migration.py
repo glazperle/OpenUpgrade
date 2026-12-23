@@ -7,6 +7,12 @@ _renamed_fields = [
 ]
 
 
+# fields of a report without table: only the saved filters and export templates
+_renamed_field_references = [
+    ("purchase.report", "product_uom_id", "uom_id"),
+]
+
+
 def purchase_order_document_tax_mode(env):
     """New required field, computed from the company setting; fill it in SQL."""
     openupgrade.add_columns(
@@ -112,6 +118,7 @@ def purchase_order_line_non_deductible_tax(env):
 @openupgrade.migrate()
 def migrate(env, version):
     openupgrade.rename_fields(env, _renamed_fields)
+    openupgrade.rename_field_references(env, _renamed_field_references)
     purchase_order_document_tax_mode(env)
     purchase_order_line_price_unit_product_uom(env)
     purchase_order_line_qty_to_invoice_raw(env)
