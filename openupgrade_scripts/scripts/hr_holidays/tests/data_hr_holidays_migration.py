@@ -209,5 +209,31 @@ env["hr.leave"].create(
         "notes": "OU20 calendar",
     }
 )
+# saved filters and an export template naming the fields of the leave types
+env["ir.filters"].create(
+    [
+        {
+            "name": f"OU20 {model}",
+            "model_id": model,
+            "user_ids": False,
+            "domain": f"[('{field}', '=', {approved_type.id})]",
+            "context": f"{{'group_by': ['{field}']}}",
+        }
+        for model, field in (
+            ("hr.leave", "holiday_status_id"),
+            ("hr.leave.allocation", "holiday_status_id"),
+            ("hr.leave.employee.type.report", "leave_type"),
+            ("hr.leave.report", "holiday_status_id"),
+            ("hr.leave.report.calendar", "holiday_status_id"),
+        )
+    ]
+)
+env["ir.exports"].create(
+    {
+        "name": "OU20 time off export",
+        "resource": "hr.leave.report",
+        "export_fields": [Command.create({"name": "holiday_status_id"})],
+    }
+)
 env.flush_all()
 env.cr.commit()

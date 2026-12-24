@@ -268,3 +268,19 @@ class TestHrHolidaysMigration(TransactionCase):
                 resource_leave.work_entry_type_id,
                 resource_leave.holiday_id.work_entry_type_id,
             )
+
+    def test_filters(self):
+        """
+        Saved filters and exports of the time off type use the work entry type
+        """
+        work_entry_type = self._type("OU20 approved")
+        filters = self.env["ir.filters"].search([("name", "like", "OU20 hr.leave")])
+        self.assertEqual(len(filters), 5)
+        for saved in filters:
+            self.assertEqual(
+                saved.domain, f"[('work_entry_type_id', 'in', {work_entry_type.ids})]"
+            )
+            self.assertEqual(saved.context, "{'group_by': ['work_entry_type_id']}")
+            self.env[saved.model_id].search_count(saved._get_eval_domain())
+        export = self.env["ir.exports"].search([("name", "=", "OU20 time off export")])
+        self.assertEqual(export.export_fields.name, "work_entry_type_id")

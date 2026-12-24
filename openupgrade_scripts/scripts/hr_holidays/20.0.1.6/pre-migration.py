@@ -34,6 +34,22 @@ _field_renames = [
     ),
 ]
 
+# fields pointing to hr.leave.type (or named differently on the report) in saved
+# filters and export templates: the columns are migrated on their own
+_leave_type_references = [
+    ("hr.employee", "current_leave_id", "current_work_entry_type_id"),
+    ("hr.leave", "holiday_status_id", "work_entry_type_id"),
+    ("hr.leave.accrual.plan", "time_off_type_id", "work_entry_type_id"),
+    ("hr.leave.allocation", "holiday_status_id", "work_entry_type_id"),
+    ("hr.leave.employee.type.report", "leave_type", "work_entry_type_id"),
+    ("hr.leave.report", "holiday_status_id", "work_entry_type_id"),
+    ("hr.leave.report.calendar", "holiday_status_id", "work_entry_type_id"),
+]
+_date_references = [
+    ("hr.leave.report.calendar", "start_datetime", "request_date_from"),
+    ("hr.leave.report.calendar", "stop_datetime", "request_date_to"),
+]
+
 _copied_columns = {
     "hr_leave_allocation": [
         ("lastcall", None, None),
@@ -975,6 +991,56 @@ def fill_resource_leaves(env):
     )
 
 
+def rename_leave_type_references(env):
+    """
+    Saved filters and export templates: the fields to a leave type have a new name,
+    and the ids of leave types in the domains become the ids of the work entry types
+    that hold them (several, if a country got a copy)
+    """
+    cr = env.cr
+    columns = [
+        column
+        for column in (LEAVE_TYPE_COLUMN, LEAVE_TYPE_COPY_COLUMN)
+        if openupgrade.column_exists(cr, "hr_work_entry_type", column)
+    ]
+    types = {}
+    for column in columns:
+        cr.execute(
+            sql.SQL(
+                "SELECT {column}, id FROM hr_work_entry_type "
+                "WHERE {column} IS NOT NULL ORDER BY id"
+            ).format(column=sql.Identifier(column))
+        )
+        for leave_type_id, type_id in cr.fetchall():
+            types.setdefault(leave_type_id, []).append(type_id)
+
+    def new_ids(match):
+        quote = match[1]
+        operator = "in" if match[4] in ("=", "in") else "not in"
+        ids = [
+            type_id
+            for leave_type_id in re.findall(r"\d+", match[5])
+            for type_id in types.get(int(leave_type_id), [])
+        ]
+        return f"{quote}{match[2]}{quote}, {quote}{operator}{quote}, {ids}"
+
+    for model, old_field, _new_field in _leave_type_references:
+        pattern = re.compile(
+            rf"""(['"])({old_field})\1\s*,\s*(['"])(=|!=|in|not in)\3\s*,\s*"""
+            r"""(\d+|[\[(][\d\s,]*[\])])"""
+        )
+        cr.execute("SELECT id, domain FROM ir_filters WHERE model_id=%s", (model,))
+        for filter_id, domain in cr.fetchall():
+            new_domain = pattern.sub(new_ids, domain or "")
+            if new_domain != (domain or ""):
+                openupgrade.logged_query(
+                    cr,
+                    "UPDATE ir_filters SET domain=%s WHERE id=%s",
+                    (new_domain, filter_id),
+                )
+    openupgrade.rename_field_references(env, _leave_type_references + _date_references)
+
+
 @openupgrade.migrate()
 def migrate(env, version):
     openupgrade.rename_fields(env, _field_renames)
@@ -989,3 +1055,4 @@ def migrate(env, version):
     accrual_plan_types(env)
     country_copies(env)
     fill_resource_leaves(env)
+    rename_leave_type_references(env)
