@@ -159,7 +159,8 @@ account      / account.reconcile.model  / matching_order (selection)    : NEW re
 account      / account.reconcile.model  / payment_tolerance (float)     : NEW required, hasdefault: default
 account      / account.reconcile.model  / payment_tolerance_type (selection): NEW required, selection_keys: ['amount', 'percentage'], hasdefault: default
 account      / account.reconcile.model  / rule_type (selection)         : NEW selection_keys: ['matching_rule', 'reco_model'], hasdefault: default
-# NOTHING TO DO: defaults; v19 models are reconciliation models (rule_type reco_model)
+# DONE: pre-migration: rename the columns left over from v18, so that the defaults apply;
+# v19 models are reconciliation models (rule_type reco_model)
 
 account      / account.reconcile.model  / website_message_ids (one2many): DEL relation: mail.message
 # NOTHING TO DO: not stored

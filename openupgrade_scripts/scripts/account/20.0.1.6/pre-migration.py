@@ -279,8 +279,23 @@ def account_move_line_deductible_percentage(env):
     )
 
 
+def account_reconcile_model_leftover_columns(env):
+    """
+    v18 had these fields, v19 did not and v20 has them again. The columns of a
+    database upgraded from v18 still hold the v18 values: rule_type
+    'invoice_matching' and 'writeoff_suggestion' are not valid in v20. Move
+    them out of the way, so that the models get the v20 defaults.
+    """
+    for column in ("matching_order", "payment_tolerance_type", "rule_type"):
+        if openupgrade.column_exists(env.cr, "account_reconcile_model", column):
+            openupgrade.rename_columns(
+                env.cr, {"account_reconcile_model": [(column, None)]}
+            )
+
+
 @openupgrade.migrate()
 def migrate(env, version):
+    account_reconcile_model_leftover_columns(env)
     openupgrade.rename_models(env.cr, _renamed_models)
     openupgrade.rename_xmlids(env.cr, _renamed_xmlids)
     # noupdate switched: the cron is a regular data record in account
