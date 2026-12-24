@@ -77,7 +77,81 @@ def product_pricelist_item(env):
     )
 
 
+def product_pricelist_item_fixed_price(env):
+    """
+    v19 used the price of a fixed rule as it is. v20 adds the extra prices of the
+    attribute values: all of them for a rule on a template, a category or all
+    products, the ones that don't create variants (no_variant) for a rule on a
+    variant. Where a rule applies to a product with extra prices, keep the v19 price
+    with a formula that doesn't depend on the product: the sales price minus 100%,
+    plus the price of the rule as extra fee. Rules per variant wouldn't do: they
+    change which rule comes first, and dynamic variants don't exist yet.
+    Subscription prices (rules with a plan of sale_subscription) are not covered here
+    """
+    plan_condition = (
+        "AND item.plan_id IS NULL"
+        if openupgrade.column_exists(env.cr, "product_pricelist_item", "plan_id")
+        else ""
+    )
+    openupgrade.logged_query(
+        env.cr,
+        f"""
+        WITH extra AS (
+            SELECT
+                ptav.product_tmpl_id,
+                bool_or(attribute.create_variant='no_variant') AS no_variant
+            FROM product_template_attribute_value ptav
+            JOIN product_template_attribute_line line
+                ON line.id=ptav.attribute_line_id
+            JOIN product_attribute attribute ON attribute.id=line.attribute_id
+            WHERE ptav.ptav_active AND ptav.price_extra != 0
+            GROUP BY ptav.product_tmpl_id
+        )
+        UPDATE product_pricelist_item item
+        SET compute_price='markup', price_discount=100,
+            price_surcharge=item.fixed_price, fixed_price=0,
+            base='list_price', base_pricelist_id=NULL,
+            price_round=0, price_min_margin=0, price_max_margin=0
+        WHERE item.compute_price='fixed' {plan_condition}
+        AND EXISTS (
+            SELECT 1 FROM extra
+            JOIN product_template template ON template.id=extra.product_tmpl_id
+            LEFT JOIN product_category category ON category.id=template.categ_id
+            WHERE CASE item.applied_on
+                WHEN '0_product_variant' THEN extra.no_variant AND EXISTS (
+                    SELECT 1 FROM product_product variant
+                    WHERE variant.id=item.product_id
+                    AND variant.product_tmpl_id=template.id
+                )
+                WHEN '1_product' THEN item.product_tmpl_id=template.id
+                WHEN '2_product_category' THEN category.parent_path LIKE (
+                    SELECT parent.parent_path || '%' FROM product_category parent
+                    WHERE parent.id=item.categ_id
+                )
+                ELSE TRUE
+            END
+        )
+        RETURNING item.id
+        """,
+    )
+    item_ids = [item_id for (item_id,) in env.cr.fetchall()]
+    if item_ids:
+        openupgrade.message(
+            env.cr,
+            "product",
+            "product_pricelist_item",
+            "compute_price",
+            "%s fixed prices for products with attribute extra prices are a surcharge "
+            "of -100%% with the price as extra fee now, because v20 adds the extra "
+            "prices to fixed prices and v19 didn't. Set them to a fixed price again to "
+            "add the extra prices (pricelist rules %s)",
+            len(item_ids),
+            item_ids,
+        )
+
+
 @openupgrade.migrate()
 def migrate(env, version):
     product_template_attribute_value_excluded_value_ids(env)
     product_pricelist_item(env)
+    product_pricelist_item_fixed_price(env)

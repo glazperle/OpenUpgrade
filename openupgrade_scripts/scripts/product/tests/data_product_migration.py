@@ -161,4 +161,86 @@ for product in products:
         f"ou20.product.price.{product.name}",
         repr(round(pricelist._get_product_price(product, 1.0), 2)),
     )
+
+# fixed prices on every level, for products with and without extra prices
+engraving = env["product.attribute"].create(
+    {
+        "name": "OU20 engraving",
+        "create_variant": "no_variant",
+        "value_ids": [(0, 0, {"name": "OU20 none"}), (0, 0, {"name": "OU20 name"})],
+    }
+)
+category = env["product.category"].create({"name": "OU20 category"})
+subcategory = env["product.category"].create(
+    {"name": "OU20 subcategory", "parent_id": category.id}
+)
+
+
+def fixed_product(name, attribute, categ):
+    product_template = env["product.template"].create(
+        {
+            "name": name,
+            "list_price": 100,
+            "categ_id": categ.id,
+            "attribute_line_ids": [
+                (
+                    0,
+                    0,
+                    {
+                        "attribute_id": attribute.id,
+                        "value_ids": [(6, 0, attribute.value_ids.ids)],
+                    },
+                ),
+            ],
+        }
+    )
+    values = product_template.attribute_line_ids.product_template_value_ids
+    values[1].price_extra = 7
+    return product_template
+
+
+fixed = fixed_product("OU20 fixed", color, category)
+engraved = fixed_product("OU20 engraved", engraving, env["product.category"])
+in_category = fixed_product("OU20 in category", color, subcategory)
+fixed_pricelist = env["product.pricelist"].create({"name": "OU20 fixed pricelist"})
+env["product.pricelist.item"].create(
+    [
+        dict(vals, pricelist_id=fixed_pricelist.id, compute_price="fixed")
+        for vals in (
+            {
+                "applied_on": "1_product",
+                "product_tmpl_id": fixed.id,
+                "fixed_price": 80,
+            },
+            {
+                "applied_on": "1_product",
+                "product_tmpl_id": fixed.id,
+                "fixed_price": 70,
+                "min_quantity": 10,
+            },
+            {
+                "applied_on": "0_product_variant",
+                "product_tmpl_id": fixed.id,
+                "product_id": fixed.product_variant_ids[0].id,
+                "fixed_price": 60,
+            },
+            {
+                "applied_on": "0_product_variant",
+                "product_tmpl_id": engraved.id,
+                "product_id": engraved.product_variant_ids.id,
+                "fixed_price": 50,
+            },
+            {
+                "applied_on": "2_product_category",
+                "categ_id": category.id,
+                "fixed_price": 40,
+            },
+            {
+                "applied_on": "1_product",
+                "product_tmpl_id": products[0].product_tmpl_id.id,
+                "fixed_price": 30,
+            },
+        )
+    ]
+)
 env.cr.commit()
