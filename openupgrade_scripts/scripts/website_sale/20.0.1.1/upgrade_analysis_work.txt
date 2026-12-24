@@ -211,6 +211,8 @@ website_sale / withdrawal.request       / recipient_emails (char)       : NEW
 ---XML records in module 'website_sale'---
 ir.access: product.product_pricelist_comp_rule (noupdate switched, previous model was ir.rule)
 ir.access: product.product_pricelist_item_comp_rule (noupdate switched, previous model was ir.rule)
+# DONE: post-migration: product creates them active, website_sale deactivates them (it has its own rules) in noupdate data that an update skips; added to noupdate_changes.xml
+
 NEW ir.access: website_sale.access_product_attribute_category_public_public [renamed from website_sale_comparison module] (previous model was ir.model.access)
 NEW ir.access: website_sale.access_product_attribute_category_public_saleman [renamed from website_sale_comparison module] (previous model was ir.model.access)
 NEW ir.access: website_sale.access_product_base_unit_public_public

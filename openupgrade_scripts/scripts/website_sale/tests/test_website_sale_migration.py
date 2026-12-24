@@ -182,3 +182,12 @@ class TestWebsiteSaleMigrationCart(TransactionCase):
         self.assertEqual(extension.mode, "extension")
         self.assertIn("xpath", extension.arch)
         self.env.ref("website_sale.cart_lines")._check_xml()
+
+    def test_pricelist_access(self):
+        """
+        The pricelist rules of product are inactive as in a new install, the ones
+        of website_sale replace them
+        """
+        for name in ("product_pricelist_comp_rule", "product_pricelist_item_comp_rule"):
+            self.assertFalse(self.env.ref(f"product.{name}").active)
+            self.assertTrue(self.env.ref(f"website_sale.{name}").active)
