@@ -22,13 +22,15 @@ sale_management / sale.order.template.line / collapse_composition (boolean): NEW
 sale_management / sale.order.template.line / collapse_prices (boolean)     : NEW
 sale_management / sale.order.template.line / discount (float)              : NEW
 sale_management / sale.order.template.line / price_unit (float)            : NEW
+# DONE: pre-migration: rename the columns left over from v13; new otherwise, only used for lines without product
+
 sale_management / sale.order.template.line / product_custom_attribute_value_ids (one2many): NEW relation: product.attribute.custom.value, hasdefault: compute
 sale_management / sale.order.template.line / product_no_variant_attribute_value_ids (many2many): NEW relation: product.template.attribute.value, hasdefault: compute
 sale_management / sale.order.template.line / product_template_id (many2one): NEW relation: product.template, hasdefault: compute, stored: False
 sale_management / sale.order.template.line / section_qty (float)           : NEW hasdefault: compute
 sale_management / sale.order.template.line / section_uom_id (many2one)     : NEW relation: uom.uom, hasdefault: compute
 sale_management / sale.order.template.line / tax_ids (many2many)           : NEW relation: account.tax
-# NOTHING TO DO: new fields; the ORM fills share_template (True) and template_type ('quotation') and computes the section fields of the template lines; price, discount and taxes are only used for lines without product
+# NOTHING TO DO: new fields; the ORM fills share_template (True) and template_type ('quotation') and computes the section fields of the template lines; taxes are only used for lines without product
 
 ---XML records in module 'sale_management'---
 ir.access: sale_management.sale_order_template_rule_company (noupdate switched, previous model was ir.rule)

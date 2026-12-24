@@ -511,3 +511,24 @@ for xml_id in ("account.email_template_mail_gateway_failed",):
         (env.ref(xml_id).id,),
     )
 env.cr.commit()
+# columns of v18 that v19 doesn't have, a database upgraded from v18 still has them
+env.cr.execute(
+    """
+    ALTER TABLE account_reconcile_model
+    ADD COLUMN IF NOT EXISTS matching_order varchar,
+    ADD COLUMN IF NOT EXISTS payment_tolerance_type varchar,
+    ADD COLUMN IF NOT EXISTS rule_type varchar
+    """
+)
+reconcile_model = env["account.reconcile.model"].create({"name": "OU20 left over"})
+env.flush_all()
+env.cr.execute(
+    """
+    UPDATE account_reconcile_model
+    SET matching_order='new_first', payment_tolerance_type='fixed_amount',
+        rule_type='invoice_matching'
+    WHERE id=%s
+    """,
+    (reconcile_model.id,),
+)
+env.cr.commit()

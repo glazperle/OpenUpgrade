@@ -28,3 +28,37 @@ if not Template.search([("name", "=like", "OU20 template %")]):
         (4, hand_added_group.id)
     ]
 env.cr.commit()
+# columns of v13 that v14 dropped, a database upgraded from v13 still has them
+if not Template.search([("name", "=", "OU20 left over")]):
+    env.cr.execute(
+        """
+        ALTER TABLE sale_order_template_line
+        ADD COLUMN IF NOT EXISTS discount numeric,
+        ADD COLUMN IF NOT EXISTS price_unit numeric
+        """
+    )
+    leftover_template = Template.create(
+        {
+            "name": "OU20 left over",
+            "sale_order_template_line_ids": [
+                (
+                    0,
+                    0,
+                    {
+                        "product_id": env["product.product"]
+                        .create({"name": "OU20 left over"})
+                        .id
+                    },
+                )
+            ],
+        }
+    )
+    env.flush_all()
+    env.cr.execute(
+        """
+        UPDATE sale_order_template_line SET discount=10, price_unit=42
+        WHERE sale_order_template_id=%s
+        """,
+        (leftover_template.id,),
+    )
+env.cr.commit()

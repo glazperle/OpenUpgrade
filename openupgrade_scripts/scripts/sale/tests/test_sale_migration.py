@@ -169,3 +169,13 @@ class TestSaleMigration(TransactionCase):
         """Test that the changed v20 mail templates are loaded"""
         template = self.env.ref("sale.email_template_edi_sale")
         self.assertIn("client_order_ref", template.subject)
+
+    def test_order_leftover_analytic_account(self):
+        """
+        Test that the analytic account left over from v17 does not come back
+        """
+        order = self.env["sale.order"].search(
+            [("client_order_ref", "=", "OU20 left over")]
+        )
+        self.assertEqual(len(order), 1)
+        self.assertFalse(order.analytic_account_id)

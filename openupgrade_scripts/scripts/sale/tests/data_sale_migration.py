@@ -97,3 +97,25 @@ if not Template.search([("name", "=", "OU20 reinvoice at cost")]):
     except Exception as e:  # noqa: BLE001
         _logger.warning("no company for the invoicing policy test: %s", e)
 env.cr.commit()
+# column of v17 that v18 and v19 don't have, a database upgraded from v17 still has it
+env.cr.execute(
+    "ALTER TABLE sale_order ADD COLUMN IF NOT EXISTS analytic_account_id int4"
+)
+leftover_order = env["sale.order"].create(
+    {
+        "partner_id": env.ref("base.partner_admin").id,
+        "client_order_ref": "OU20 left over",
+    }
+)
+leftover_account = env["account.analytic.account"].create(
+    {
+        "name": "OU20 left over",
+        "plan_id": env["account.analytic.plan"].create({"name": "OU20 left over"}).id,
+    }
+)
+env.flush_all()
+env.cr.execute(
+    "UPDATE sale_order SET analytic_account_id=%s WHERE id=%s",
+    (leftover_account.id, leftover_order.id),
+)
+env.cr.commit()

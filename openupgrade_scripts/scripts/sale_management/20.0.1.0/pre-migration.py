@@ -22,6 +22,19 @@ def sale_order_template_prepayment_percent(env):
     )
 
 
+def sale_order_template_line_leftover_columns(env):
+    """
+    v13 had discount and price_unit on template lines, v14 to v19 did not and v20
+    has them again. Do not bring the outdated v13 values back.
+    """
+    for column in ("discount", "price_unit"):
+        if openupgrade.column_exists(env.cr, "sale_order_template_line", column):
+            openupgrade.rename_columns(
+                env.cr, {"sale_order_template_line": [(column, None)]}
+            )
+
+
 @openupgrade.migrate()
 def migrate(env, version):
+    sale_order_template_line_leftover_columns(env)
     sale_order_template_prepayment_percent(env)

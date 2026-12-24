@@ -496,3 +496,14 @@ class TestAccountMigrationEnd(TransactionCase):
                 (self.env.ref(xml_id).id,),
             )
             self.assertNotIn("OU20 translation", self.env.cr.fetchone()[0] or "")
+
+    def test_reconcile_model_leftover_columns(self):
+        """
+        Test that the values of columns left over from v18 do not come back
+        """
+        model = self.env["account.reconcile.model"].search(
+            [("name", "=", "OU20 left over")]
+        )
+        self.assertEqual(model.matching_order, "old_first")
+        self.assertEqual(model.payment_tolerance_type, "percentage")
+        self.assertEqual(model.rule_type, "reco_model")

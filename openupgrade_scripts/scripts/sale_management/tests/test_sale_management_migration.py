@@ -66,3 +66,16 @@ class TestSaleManagementMigration(TransactionCase):
         )
         self.assertTrue(hand_added, "test data of the menu groups missing")
         self.assertIn(hand_added, menu.group_ids)
+
+    def test_template_line_leftover_columns(self):
+        """
+        Test that price and discount left over from v13 do not come back
+        """
+        line = (
+            self.env["sale.order.template"]
+            .search([("name", "=", "OU20 left over")])
+            .sale_order_template_line_ids
+        )
+        self.assertEqual(len(line), 1)
+        self.assertEqual(line.price_unit, 0)
+        self.assertEqual(line.discount, 0)
