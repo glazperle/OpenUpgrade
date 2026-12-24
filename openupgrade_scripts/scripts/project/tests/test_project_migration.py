@@ -94,3 +94,21 @@ class TestProjectMigration(TransactionCase):
         )
         self.assertTrue(hand_added)
         self.assertIn(hand_added, menu.group_ids)
+
+    def test_burndown_filters(self):
+        """
+        Test that saved filters of the burndown chart use the boolean is_open
+        """
+        filters = self.env["ir.filters"].search(
+            [("name", "like", "OU20 burndown")], order="name"
+        )
+        self.assertEqual(
+            filters.mapped("domain"),
+            [
+                "[('is_open', '=', True)]",
+                "[('is_open', '=', False)]",
+                "[('is_open', 'in', [True, False])]",
+            ],
+        )
+        for saved in filters:
+            self.assertEqual(saved.context, "{'group_by': ['date:month', 'is_open']}")

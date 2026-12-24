@@ -91,4 +91,22 @@ env.cr.execute(
     """,
     (env.ref("project.project_message_user_assigned").id,),
 )
+env["ir.filters"].create(
+    [
+        {
+            "name": f"OU20 burndown {number}",
+            "model_id": "project.task.burndown.chart.report",
+            "user_ids": False,
+            "domain": domain,
+            "context": "{'group_by': ['date:month', 'is_closed']}",
+        }
+        for number, domain in enumerate(
+            (
+                "[('is_closed', '=', 'open')]",
+                "[('is_closed', '=', 'closed')]",
+                "[('is_closed', 'in', ['open', 'closed'])]",
+            )
+        )
+    ]
+)
 env.cr.commit()
