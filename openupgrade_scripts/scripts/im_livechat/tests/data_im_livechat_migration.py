@@ -71,4 +71,27 @@ env.cr.execute(
     """,
     (need_help.id,),
 )
+env["ir.filters"].create(
+    [
+        {
+            "name": f"OU20 livechat {number}",
+            "model_id": "im_livechat.report.channel",
+            "user_ids": False,
+            "domain": domain,
+            "context": context,
+        }
+        for number, (domain, context) in enumerate(
+            (
+                ("[('rating_text', '=', 'Happy')]", "{'group_by': ['rating_text']}"),
+                (
+                    "['|', ('rating', '>=', 3), ('rating', '!=', 5)]",
+                    (
+                        "{'pivot_measures': ['__count', 'rating'], "
+                        "'graph_measure': 'rating'}"
+                    ),
+                ),
+            )
+        )
+    ]
+)
 env.cr.commit()
