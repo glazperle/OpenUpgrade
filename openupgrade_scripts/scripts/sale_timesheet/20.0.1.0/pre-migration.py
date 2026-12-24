@@ -2,6 +2,15 @@
 
 from openupgradelib import openupgrade
 
+_billable_types = [
+    ("billable_time", "04_billable_time"),
+    ("timesheet_revenues", "04_billable_time"),
+    ("billable_fixed", "02_billable_fixed"),
+    ("billable_milestones", "06_billable_milestones"),
+    ("billable_manual", "08_billable_manual"),
+    ("non_billable", "09_non_billable"),
+]
+
 
 def account_analytic_line_billable_type(env):
     """
@@ -40,6 +49,40 @@ def account_analytic_line_billable_type(env):
     )
 
 
+def timesheet_filters(env):
+    """
+    The same change in the saved filters and export templates of the timesheets and
+    their report, and the new name of the invoice of a timesheet
+    """
+    for model in ("account.analytic.line", "timesheets.analysis.report"):
+        for old_value, new_value in _billable_types:
+            pattern = (
+                r"""(['"]timesheet_invoice_type['"]\s*,[^])]*)(['"])"""
+                rf"{old_value}\2"
+            )
+            openupgrade.logged_query(
+                env.cr,
+                """
+                UPDATE ir_filters
+                SET domain=regexp_replace(domain, %(pattern)s, %(replacement)s, 'g')
+                WHERE model_id=%(model)s AND domain ~ %(pattern)s
+                """,
+                {
+                    "model": model,
+                    "pattern": pattern,
+                    "replacement": rf"\1\2{new_value}\2",
+                },
+            )
+        openupgrade.rename_field_references(
+            env,
+            [
+                (model, "timesheet_invoice_type", "billable_type"),
+                (model, "timesheet_invoice_id", "reinvoice_move_id"),
+            ],
+        )
+
+
 @openupgrade.migrate()
 def migrate(env, version):
     account_analytic_line_billable_type(env)
+    timesheet_filters(env)

@@ -75,3 +75,15 @@ class TestSaleTimesheetMigrationEnd(TransactionCase):
                 "OU20 timesheet on order line": ("04_billable_time", "costs"),
             },
         )
+
+    def test_filters(self):
+        """Test that saved filters use the billable type and the reinvoice move"""
+        for model in ("account.analytic.line", "timesheets.analysis.report"):
+            saved = self.env["ir.filters"].search([("name", "=", f"OU20 {model}")])
+            self.assertEqual(
+                saved.domain,
+                "['|', ('billable_type', 'in', ['04_billable_time', "
+                "'09_non_billable']), ('reinvoice_move_id', '=', False)]",
+            )
+            self.assertEqual(saved.context, "{'group_by': ['billable_type']}")
+            self.env[model].search_count(saved._get_eval_domain())
