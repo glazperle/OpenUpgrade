@@ -33,3 +33,11 @@ class TestMarketingCardMigration(TransactionCase):
         self.assertEqual(
             campaign.with_context(lang="fr_FR").content_header, "OU20 card header"
         )
+
+    def test_image_preview(self):
+        """Test that the preview image of a campaign is stored as plain content"""
+        campaign = self._campaign("OU20 card campaign responsible")
+        self.env.cr.execute(
+            "SELECT image_preview FROM card_campaign WHERE id=%s", (campaign.id,)
+        )
+        self.assertTrue(bytes(self.env.cr.fetchone()[0]).startswith(b"\x89PNG"))
