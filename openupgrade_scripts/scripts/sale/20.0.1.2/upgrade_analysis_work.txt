@@ -57,7 +57,7 @@ sale         / sale.order               / amount_unpaid (float)         : previo
 # NOTHING TO DO: field moved to sale, same column or not stored
 
 sale         / sale.order               / analytic_account_id (many2one): NEW relation: account.analytic.account
-# NOTHING TO DO: new field
+# DONE: pre-migration: rename the column left over from v17
 
 sale         / sale.order               / delivery_status (selection)   : previously in module sale_stock
 # NOTHING TO DO: field moved to sale, same column or not stored
