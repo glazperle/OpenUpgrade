@@ -242,8 +242,20 @@ def account_analytic_line_reinvoice_move_id(env):
     )
 
 
+def sale_order_analytic_account_id(env):
+    """
+    v17 had this field, v18 and v19 did not and v20 has it again. Do not bring
+    the outdated v17 values of the left over column back.
+    """
+    if openupgrade.column_exists(env.cr, "sale_order", "analytic_account_id"):
+        openupgrade.rename_columns(
+            env.cr, {"sale_order": [("analytic_account_id", None)]}
+        )
+
+
 @openupgrade.migrate()
 def migrate(env, version):
+    sale_order_analytic_account_id(env)
     account_analytic_line_reinvoice_move_id(env)
     delete_window_actions(env, _xmlids_model_changed)
     product_template_sale_delay(env)
