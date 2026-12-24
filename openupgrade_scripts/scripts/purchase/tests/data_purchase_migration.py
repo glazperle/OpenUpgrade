@@ -141,4 +141,13 @@ env.cr.execute(
     """,
     (env.ref("purchase.email_template_edi_purchase").id,),
 )
+env["ir.filters"].create(
+    {
+        "name": "OU20 purchase report",
+        "model_id": "purchase.report",
+        "user_ids": False,
+        "domain": f"[('product_uom_id', '=', {dozen.id})]",
+        "context": "{'group_by': ['product_uom_id'], 'pivot_measures': ['__count']}",
+    }
+)
 env.cr.commit()
