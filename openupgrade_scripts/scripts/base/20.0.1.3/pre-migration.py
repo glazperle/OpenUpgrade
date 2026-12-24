@@ -155,6 +155,23 @@ def res_currency_rate_unique_per_day(env):
         )
 
 
+def ir_mail_server_certificates(env):
+    """
+    v19 stored binary fields without attachment as base64, v20 reads the plain
+    content from the column, so that logging in with a certificate would fail
+    (a pem file has dashes and base64 doesn't, so plain content is left alone)
+    """
+    for column in ("smtp_ssl_certificate", "smtp_ssl_private_key"):
+        openupgrade.logged_query(
+            env.cr,
+            f"""
+            UPDATE ir_mail_server
+            SET {column}=decode(encode({column}, 'escape'), 'base64')
+            WHERE encode({column}, 'escape') ~ '^[A-Za-z0-9+/=[:space:]]+$'
+            """,
+        )
+
+
 @openupgrade.migrate()
 def migrate(env, version):
     openupgrade.logged_query(
@@ -187,6 +204,7 @@ def migrate(env, version):
     openupgrade.rename_columns(env.cr, _renamed_columns)
     ir_model_access_ir_rule_xmlids(env)
     ir_actions_client(env)
+    ir_mail_server_certificates(env)
     res_company(env)
     res_device_log(env)
     res_currency_rate_unique_per_day(env)

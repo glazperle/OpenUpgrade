@@ -683,6 +683,15 @@ def peppol_advanced_fields(env):
             )
 
 
+def res_company_logo_web(env):
+    """
+    v20 stores res.company#logo_web as attachment, v19 as base64 in a column, and
+    the update doesn't compute it: /logo.png (notification mails, login page) would
+    show the placeholder of Odoo until somebody changes the logo
+    """
+    env["res.company"].search([])._compute_logo_web()
+
+
 @openupgrade.migrate()
 def migrate(env, version):
     openupgrade.disable_invalid_filters(env)
@@ -693,3 +702,4 @@ def migrate(env, version):
     ir_ui_menu_dropped_groups(env)
     res_groups_dropped_implication(env)
     res_partner_is_company(env)
+    res_company_logo_web(env)

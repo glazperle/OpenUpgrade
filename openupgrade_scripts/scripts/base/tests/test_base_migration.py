@@ -283,3 +283,33 @@ class TestBaseMigration(TransactionCase):
         )
         self.assertEqual(len(rates), 1)
         self.assertAlmostEqual(rates.rate, 1.2)
+
+    def test_mail_server_certificates(self):
+        """
+        Test that certificate and key of a mail server are stored as plain content
+        """
+        server = self.env["ir.mail_server"].search([("name", "=", "OU20 mail server")])
+        self.assertEqual(
+            server.smtp_ssl_certificate.content,
+            b"-----BEGIN CERTIFICATE-----\nOU20\n-----END CERTIFICATE-----\n",
+        )
+        self.assertEqual(
+            server.smtp_ssl_private_key.content,
+            b"-----BEGIN PRIVATE KEY-----\nOU20\n-----END PRIVATE KEY-----\n",
+        )
+
+    def test_company_logo_web(self):
+        """
+        Test that the small logo of a company is stored where v20 reads it
+        """
+        company = self.env.ref("base.main_company")
+        self.assertTrue(company.logo)
+        attachment = self.env["ir.attachment"].search(
+            [
+                ("res_model", "=", "res.company"),
+                ("res_field", "=", "logo_web"),
+                ("res_id", "=", company.id),
+            ]
+        )
+        self.assertEqual(len(attachment), 1)
+        self.assertEqual(attachment.mimetype, "image/png")

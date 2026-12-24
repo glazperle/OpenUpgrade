@@ -1,3 +1,5 @@
+import base64
+
 env = locals().get("env")
 base_test_model = env["ir.model"].create(
     {
@@ -242,6 +244,21 @@ env["ir.ui.view"].create(
         "inherit_id": report_view.id,
         "arch": '<xpath expr="//span[@t-esc]" position="after">'
         '<span t-esc="doc.ref"/></xpath>',
+    }
+)
+# certificate and key of a mail server, v19 stores them as base64 in the columns
+env["ir.mail_server"].create(
+    {
+        "name": "OU20 mail server",
+        "smtp_host": "localhost",
+        "smtp_authentication": "certificate",
+        "smtp_encryption": "starttls",
+        "smtp_ssl_certificate": base64.b64encode(
+            b"-----BEGIN CERTIFICATE-----\nOU20\n-----END CERTIFICATE-----\n"
+        ),
+        "smtp_ssl_private_key": base64.b64encode(
+            b"-----BEGIN PRIVATE KEY-----\nOU20\n-----END PRIVATE KEY-----\n"
+        ),
     }
 )
 # two rates without company for the same currency and day (v19 allows it, the
