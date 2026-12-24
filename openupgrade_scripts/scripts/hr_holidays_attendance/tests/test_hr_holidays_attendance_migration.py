@@ -47,3 +47,10 @@ class TestHrHolidaysAttendanceMigration(TransactionCase):
         self.assertAlmostEqual(self._allocation(extra_hours).number_of_hours, 2.0)
         # the day taken plus the 5.4 hours left
         self.assertAlmostEqual(self._allocation(compensation).number_of_hours, 13.0)
+
+    def test_export(self):
+        """Test that exports of the report use the new name of the time types"""
+        export = self.env["ir.exports"].search(
+            [("name", "=", "OU20 attendance report export")]
+        )
+        self.assertEqual(export.export_fields.name, "work_entry_type_names")
