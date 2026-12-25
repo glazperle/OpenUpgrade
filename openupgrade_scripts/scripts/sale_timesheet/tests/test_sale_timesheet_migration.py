@@ -83,7 +83,9 @@ class TestSaleTimesheetMigrationEnd(TransactionCase):
             self.assertEqual(
                 saved.domain,
                 "['|', ('billable_type', 'in', ['04_billable_time', "
-                "'09_non_billable']), ('reinvoice_move_id', '=', False)]",
+                "'09_non_billable', '10_service_revenues', "
+                "'11_other_revenues', '30_other_costs']), "
+                "('reinvoice_move_id', '=', False)]",
             )
             self.assertEqual(saved.context, "{'group_by': ['billable_type']}")
             self.env[model].search_count(saved._get_eval_domain())
