@@ -9,6 +9,10 @@ _billable_types = [
     ("billable_milestones", "06_billable_milestones"),
     ("billable_manual", "08_billable_manual"),
     ("non_billable", "09_non_billable"),
+    # lines without a project, computed by sale_project
+    ("service_revenues", "10_service_revenues"),
+    ("other_revenues", "11_other_revenues"),
+    ("other_costs", "30_other_costs"),
 ]
 
 

@@ -125,7 +125,8 @@ env["ir.filters"].create(
             "model_id": model,
             "user_ids": False,
             "domain": "['|', ('timesheet_invoice_type', 'in', "
-            "['billable_time', 'non_billable']), "
+            "['billable_time', 'non_billable', 'service_revenues', "
+            "'other_revenues', 'other_costs']), "
             "('timesheet_invoice_id', '=', False)]",
             "context": "{'group_by': ['timesheet_invoice_type']}",
         }
