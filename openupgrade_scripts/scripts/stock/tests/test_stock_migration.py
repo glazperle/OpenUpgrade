@@ -175,11 +175,11 @@ class TestStockMigration(TransactionCase):
 
     def test_picking_policy(self):
         """The shipping policy of the sales settings is the company policy"""
-        if (
-            "sale.order" not in self.env
-            or "picking_policy" not in self.env["sale.order"]._fields
+        # sale_stock is loaded after stock: look for its field in the database
+        if not self.env["ir.model.fields"].search_count(
+            [("model", "=", "sale.order"), ("name", "=", "picking_policy")]
         ):
-            self.skipTest("sale_stock is not installed")
+            self.skipTest("sale_stock was not installed")
         other_company = self.env["res.company"].search(
             [("name", "=", "OU20 stock company")]
         )
