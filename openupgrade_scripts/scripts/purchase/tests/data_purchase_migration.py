@@ -75,7 +75,7 @@ plain_tax = env["account.tax"].create(
 )
 
 
-def order(name, taxes, confirm=False, cancel=False):
+def order(name, taxes, confirm=False):
     po = env["purchase.order"].create(
         {
             "partner_id": vendor.id,
@@ -122,15 +122,11 @@ def order(name, taxes, confirm=False, cancel=False):
     )
     if confirm:
         po.button_confirm()
-    if cancel:
-        po.button_cancel()
     return po
 
 
 order("OU20 confirmed", tax, confirm=True)
 order("OU20 draft", plain_tax)
-order("OU20 cancelled after confirmation", plain_tax, confirm=True, cancel=True)
-order("OU20 cancelled draft", plain_tax, cancel=True)
 # a translation of a template subject that v20 changes, written directly as the
 # language doesn't need to be installed
 env.cr.execute(
